@@ -42,3 +42,9 @@ next-env.d.ts
 
 # outils de test locaux
 .playwright-mcp/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
