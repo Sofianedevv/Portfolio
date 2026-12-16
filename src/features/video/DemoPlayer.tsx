@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { Play, RotateCcw, VideoOff } from "lucide-react";
 import { formatDuration } from "@/lib/format";
-import type { DemoVideo, ProjectDemo, VideoSource } from "@/types/project";
+import type { AspectRatio, DemoVideo, ProjectDemo, VideoSource } from "@/types/project";
 
 type PlayerState = "idle" | "loading" | "ready" | "error";
 
@@ -19,6 +19,7 @@ export function DemoPlayer({
   eager = false,
   compact = false,
   sizes,
+  emptyRatio = "16/9",
 }: {
   demo: ProjectDemo;
   /** Poster prioritaire : seulement pour la démo visible au premier écran. */
@@ -27,8 +28,10 @@ export function DemoPlayer({
   compact?: boolean;
   /** Largeur affichée du poster, si elle diffère du défaut de la variante. */
   sizes?: string;
+  /** Format de l'encart quand la vidéo manque, pour qu'il occupe la place de la future vidéo. */
+  emptyRatio?: AspectRatio;
 }) {
-  if (!demo.available) return <DemoUnavailable reason={demo.reason} />;
+  if (!demo.available) return <DemoUnavailable reason={demo.reason} ratio={emptyRatio} compact={compact} />;
   return <VideoPlayer video={demo} eager={eager} compact={compact} sizes={sizes} />;
 }
 
@@ -49,7 +52,7 @@ function VideoPlayer({
 
   return (
     <figure>
-      <div className={`${frame} bg-raised`} style={{ aspectRatio: video.aspectRatio.replace("/", " / ") }}>
+      <div className={`${frame} bg-raised`} style={{ aspectRatio: cssRatio(video.aspectRatio) }}>
         <Image
           src={video.poster}
           alt=""
@@ -180,12 +183,19 @@ function Media({ source, title, captions, visible, onReady, onError }: MediaProp
   );
 }
 
-function DemoUnavailable({ reason }: { reason: string }) {
+function DemoUnavailable({ reason, ratio, compact }: { reason: string; ratio: AspectRatio; compact: boolean }) {
   return (
-    <div className={`${frame} flex aspect-video flex-col items-start justify-end gap-2 bg-raised p-6`}>
-      <VideoOff size={18} strokeWidth={1.5} className="text-ink-3" />
-      <p className="text-body font-medium">Démo non publique</p>
+    <div
+      className={`${frame} flex flex-col items-start justify-end gap-2 bg-raised ${compact ? "p-4" : "p-6"}`}
+      style={{ aspectRatio: cssRatio(ratio) }}
+    >
+      <VideoOff size={16} strokeWidth={1.5} className="text-ink-3" />
       <p className="max-w-[48ch] text-sm leading-5 text-ink-2">{reason}</p>
     </div>
   );
+}
+
+/** "9/19.5" → "9 / 19.5" : la propriété CSS aspect-ratio accepte les décimales. */
+function cssRatio(ratio: AspectRatio): string {
+  return ratio.replace("/", " / ");
 }

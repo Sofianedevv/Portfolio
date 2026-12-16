@@ -5,9 +5,9 @@ import { projectHref } from "@/lib/projects";
 import type { Project } from "@/types/project";
 import { DemoPlayer } from "./DemoPlayer";
 
-/** Une démo mise en avant à gauche, les autres empilées à droite. Seuls les posters se chargent. */
+/** Démos bureau : une mise en avant à gauche, les autres empilées à droite. Seuls les posters se chargent. */
 export function DemoGallery({ projects }: { projects: readonly Project[] }) {
-  const withDemo = projects.filter((project) => project.demo.available);
+  const withDemo = projects.filter((project) => project.demos.desktop.available);
   const [featured, ...others] = withDemo;
   if (!featured) return null;
 
@@ -31,7 +31,7 @@ export function DemoGallery({ projects }: { projects: readonly Project[] }) {
 function DemoItem({ project, eager = false, compact = false }: { project: Project; eager?: boolean; compact?: boolean }) {
   return (
     <div>
-      <DemoPlayer demo={project.demo} eager={eager} compact={compact} />
+      <DemoPlayer demo={project.demos.desktop} eager={eager} compact={compact} />
       <ArrowLink href={projectHref(project.slug)} className="mt-2">
         <RefCode>{project.ref}</RefCode>
         Projet {project.title}

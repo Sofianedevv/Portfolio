@@ -9,9 +9,8 @@ import { ProjectLinks } from "@/features/projects/ProjectLinks";
 import { ProjectStatus } from "@/features/projects/ProjectStatus";
 import { StackList } from "@/features/projects/StackList";
 import { QuickRead } from "@/features/quick-read/QuickRead";
-import { DemoPlayer } from "@/features/video/DemoPlayer";
+import { DemoFormats } from "@/features/video/DemoFormats";
 import { problems } from "@/data/problems";
-import { formatDuration } from "@/lib/format";
 import { getAdjacentProjects, getProjectBySlug, getProjects } from "@/lib/projects";
 
 const sections = [
@@ -37,7 +36,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
   // cacheComponents interdit dynamicParams : un slug inconnu est rejeté ici.
   if (!project) notFound();
 
-  const { demo, decisions } = project;
+  const { decisions } = project;
   const { previous, next } = getAdjacentProjects(project.slug);
 
   return (
@@ -75,11 +74,11 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
       </nav>
 
       <div className="flex flex-col gap-16">
-        {/* La démo ouvre la page sur toute la largeur : c'est le moment du site, son poster est prioritaire. */}
+        {/* La démo ouvre la page : c'est le moment du site, le poster bureau est prioritaire. */}
         <section aria-labelledby="demo">
-          <SectionHeading id="demo" title="Démo" meta={demo.available ? formatDuration(demo.durationSeconds) : undefined} />
+          <SectionHeading id="demo" title="Démo" meta="Bureau et mobile" />
           <div className="pt-6">
-            <DemoPlayer demo={demo} eager sizes="(min-width: 1152px) 1088px, 100vw" />
+            <DemoFormats demos={project.demos} />
           </div>
         </section>
 

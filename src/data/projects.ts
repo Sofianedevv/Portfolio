@@ -1,7 +1,8 @@
 import type { Project } from "@/types/project";
 
 // Données d'exemple : remplace chaque entrée par un vrai projet. L'ordre ici est l'ordre d'affichage.
-// Vidéos : dépose les fichiers dans /public/demos ou pointe vers ton hébergeur (YouTube, Vimeo, CDN).
+// Vidéos : deux formats par projet (desktop 16/9 ou 16/10, mobile 9/16 ou 9/19.5), fichiers dans /public/demos
+// ou hébergeur (YouTube, Vimeo, CDN). Un format sans vidéo garde son encart avec une raison.
 export const projects: readonly Project[] = [
   {
     ref: "P-01",
@@ -24,18 +25,21 @@ export const projects: readonly Project[] = [
         "12 agences migrées en 4 mois, tableurs partagés abandonnés",
       ],
     },
-    demo: {
-      available: true,
-      title: "Replanifier une semaine après une absence",
-      description:
-        "Un technicien est absent : ses interventions sont redistribuées et les conflits signalés avant validation.",
-      poster: "/demos/atelier-poster.svg",
-      aspectRatio: "16/9",
-      durationSeconds: 102,
-      source: {
-        kind: "file",
-        files: [{ src: "/demos/atelier.mp4", type: "video/mp4" }],
+    demos: {
+      desktop: {
+        available: true,
+        title: "Replanifier une semaine après une absence",
+        description:
+          "Un technicien est absent : ses interventions sont redistribuées et les conflits signalés avant validation.",
+        poster: "/demos/atelier-poster.svg",
+        aspectRatio: "16/9",
+        durationSeconds: 102,
+        source: {
+          kind: "file",
+          files: [{ src: "/demos/atelier.mp4", type: "video/mp4" }],
+        },
       },
+      mobile: { available: false, reason: "Version mobile en cours de montage" },
     },
     decisions: [
       {
@@ -85,16 +89,19 @@ export const projects: readonly Project[] = [
         "Délai moyen de comptabilisation ramené de 9 à 2 jours",
       ],
     },
-    demo: {
-      available: true,
-      title: "Une facture du mail jusqu'à l'export",
-      description:
-        "Réception, extraction, rapprochement avec la commande, puis export : le parcours complet d'une facture.",
-      poster: "/demos/relais-poster.svg",
-      aspectRatio: "16/9",
-      durationSeconds: 128,
-      // Remplace par l'identifiant de ta vidéo YouTube (la partie après v=).
-      source: { kind: "youtube", id: "REMPLACER_ID" },
+    demos: {
+      desktop: {
+        available: true,
+        title: "Une facture du mail jusqu'à l'export",
+        description:
+          "Réception, extraction, rapprochement avec la commande, puis export : le parcours complet d'une facture.",
+        poster: "/demos/relais-poster.svg",
+        aspectRatio: "16/9",
+        durationSeconds: 128,
+        // Remplace par l'identifiant de ta vidéo YouTube (la partie après v=).
+        source: { kind: "youtube", id: "REMPLACER_ID" },
+      },
+      mobile: { available: false, reason: "Version mobile en cours de montage" },
     },
     decisions: [
       {
@@ -144,9 +151,9 @@ export const projects: readonly Project[] = [
         "Temps de réponse à une demande d'accès passé de 3 jours à 20 minutes",
       ],
     },
-    demo: {
-      available: false,
-      reason: "Projet sous accord de confidentialité : démo disponible sur demande, en visio",
+    demos: {
+      desktop: { available: false, reason: "Projet sous accord de confidentialité : démo disponible sur demande, en visio" },
+      mobile: { available: false, reason: "Projet sous accord de confidentialité : démo disponible sur demande, en visio" },
     },
     decisions: [
       {
@@ -196,18 +203,21 @@ export const projects: readonly Project[] = [
         "Export Excel du matin supprimé pour l'équipe pilote de 8 acheteurs",
       ],
     },
-    demo: {
-      available: true,
-      title: "Filtrer, corriger et partager une vue",
-      description:
-        "Trois filtres combinés, deux quantités corrigées au clavier, puis la vue partagée par lien.",
-      poster: "/demos/grille-poster.svg",
-      aspectRatio: "16/9",
-      durationSeconds: 74,
-      source: {
-        kind: "file",
-        files: [{ src: "/demos/grille.mp4", type: "video/mp4" }],
+    demos: {
+      desktop: {
+        available: true,
+        title: "Filtrer, corriger et partager une vue",
+        description:
+          "Trois filtres combinés, deux quantités corrigées au clavier, puis la vue partagée par lien.",
+        poster: "/demos/grille-poster.svg",
+        aspectRatio: "16/9",
+        durationSeconds: 74,
+        source: {
+          kind: "file",
+          files: [{ src: "/demos/grille.mp4", type: "video/mp4" }],
+        },
       },
+      mobile: { available: false, reason: "Version mobile en cours de montage" },
     },
     decisions: [
       {

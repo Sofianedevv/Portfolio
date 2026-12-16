@@ -45,23 +45,33 @@ export type VideoSource =
   | { kind: "youtube"; id: string }
   | { kind: "vimeo"; id: string };
 
-export type AspectRatio = "16/9" | "16/10" | "4/3" | "1/1" | "9/16";
+/** Capture d'écran d'ordinateur. */
+export type DesktopRatio = "16/9" | "16/10";
+/** Capture de téléphone : 9/16 (recadrée) ou 9/19.5 (écran entier d'un smartphone récent). */
+export type MobileRatio = "9/16" | "9/19.5";
+export type AspectRatio = DesktopRatio | MobileRatio;
 
-export interface DemoVideo {
+export interface DemoVideo<R extends AspectRatio = AspectRatio> {
   title: string;
   description: string;
   /** Image affichée avant lecture, chemin local (/public) ou URL autorisée dans next.config. */
   poster: string;
-  aspectRatio: AspectRatio;
+  aspectRatio: R;
   durationSeconds: number;
   source: VideoSource;
   captions?: { src: string; srcLang: string; label: string };
 }
 
 /** Une démo existe ou non : dans le second cas on dit pourquoi au lieu d'afficher un lecteur vide. */
-export type ProjectDemo =
-  | ({ available: true } & DemoVideo)
+export type ProjectDemo<R extends AspectRatio = AspectRatio> =
+  | ({ available: true } & DemoVideo<R>)
   | { available: false; reason: string };
+
+/** Chaque projet montre le même parcours sur ordinateur et sur téléphone ; le ratio empêche d'inverser les deux. */
+export interface ProjectDemos {
+  desktop: ProjectDemo<DesktopRatio>;
+  mobile: ProjectDemo<MobileRatio>;
+}
 
 /** ADR simplifié : une décision, ce qui a été écarté et ce que ça coûte. */
 export interface ArchitectureDecision {
@@ -88,7 +98,7 @@ export interface Project {
   year: number;
   problem: ProblemId;
   quickRead: QuickRead;
-  demo: ProjectDemo;
+  demos: ProjectDemos;
   decisions: readonly [ArchitectureDecision, ...ArchitectureDecision[]];
   stack: readonly TechId[];
   links: readonly ProjectLink[];

@@ -29,14 +29,14 @@ export function ProjectQuickCard({ project }: { project: Project }) {
       </div>
 
       <footer className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-4">
-        {project.demo.available ? (
+        {project.demos.desktop.available ? (
           <Link
             href={`${href}#demo`}
             className="inline-flex h-8 items-center gap-2 rounded-lg bg-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-ink/10"
           >
             <Play size={16} strokeWidth={1.5} className="fill-current" />
             Voir la démo
-            <span className="font-mono text-xs tabular-nums text-ink-3">{formatDuration(project.demo.durationSeconds)}</span>
+            <span className="font-mono text-xs tabular-nums text-ink-3">{formatDuration(project.demos.desktop.durationSeconds)}</span>
           </Link>
         ) : null}
         <ArrowLink href={href}>Décisions d&apos;architecture et détail</ArrowLink>
