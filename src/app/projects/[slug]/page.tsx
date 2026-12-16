@@ -40,7 +40,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
   const { previous, next } = getAdjacentProjects(project.slug);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 md:px-8">
+    <main id="contenu" className="mx-auto w-full max-w-6xl flex-1 px-6 pb-24 md:px-8">
       <ArrowLink href="/#projets" back className="mt-6">
         Projets
       </ArrowLink>

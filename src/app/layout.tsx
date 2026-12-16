@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { profile } from "@/data/profile";
+import { CommandPalette } from "@/features/command-palette/CommandPalette";
+import type { PaletteProject } from "@/features/command-palette/CommandPalette";
+import { getProjects, projectHref } from "@/lib/projects";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,14 +23,32 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const paletteProjects: PaletteProject[] = getProjects().map((project) => ({
+    ref: project.ref,
+    href: projectHref(project.slug),
+    title: project.title,
+    tagline: project.tagline,
+    problem: project.problem,
+    demoSeconds: project.demos.desktop.available ? project.demos.desktop.durationSeconds : null,
+  }));
+
   return (
     <html lang="fr" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <a
+          href="#contenu"
+          className="sr-only rounded-lg bg-card px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+        >
+          Aller au contenu
+        </a>
         <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 md:px-8">
           <Link href="/" className="text-base font-medium">
             {profile.name}
           </Link>
-          <span className="text-sm text-ink-3">{profile.role}</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm text-ink-3 sm:inline">{profile.role}</span>
+            <CommandPalette projects={paletteProjects} />
+          </div>
         </header>
         {children}
       </body>

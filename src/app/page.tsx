@@ -9,7 +9,7 @@ export default function HomePage() {
   const projects = getProjects();
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-6 pb-24 md:px-8">
+    <main id="contenu" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-6 pb-24 md:px-8">
       <section className="grid gap-12 pt-16 md:pt-24 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-16">
         <div>
           <h1 className="text-4xl leading-[1.08] font-medium tracking-[-0.02em] md:text-5xl">

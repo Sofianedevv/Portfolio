@@ -7,7 +7,8 @@
   --color-raised: #efe9df;
   --color-ink: #1f1b16;
   --color-ink-2: #5e554a;
-  --color-ink-3: #756c60;
+  /* 4,67:1 sur raised (survols), 5,1:1 sur paper : AA partout. */
+  --color-ink-3: #6f665a;
   --color-line: rgb(31 27 22 / 0.1);
   --color-accent: #2b48c4;
   --color-positive: #2f7d4f;
