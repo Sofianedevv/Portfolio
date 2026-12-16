@@ -1,0 +1,191 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { Play, RotateCcw, VideoOff } from "lucide-react";
+import { formatDuration } from "@/lib/format";
+import type { DemoVideo, ProjectDemo, VideoSource } from "@/types/project";
+
+type PlayerState = "idle" | "loading" | "ready" | "error";
+
+const frame = "relative overflow-hidden rounded-xl border border-line";
+
+/**
+ * Rien n'est téléchargé avant le clic : seule l'image du poster est chargée.
+ * Le média (fichier ou embed) n'est monté qu'à la demande, puis fondu au-dessus du poster une fois prêt.
+ */
+export function DemoPlayer({
+  demo,
+  eager = false,
+  compact = false,
+  sizes,
+}: {
+  demo: ProjectDemo;
+  /** Poster prioritaire : seulement pour la démo visible au premier écran. */
+  eager?: boolean;
+  /** Variante réduite pour les colonnes étroites : sans description. */
+  compact?: boolean;
+  /** Largeur affichée du poster, si elle diffère du défaut de la variante. */
+  sizes?: string;
+}) {
+  if (!demo.available) return <DemoUnavailable reason={demo.reason} />;
+  return <VideoPlayer video={demo} eager={eager} compact={compact} sizes={sizes} />;
+}
+
+function VideoPlayer({
+  video,
+  eager,
+  compact,
+  sizes,
+}: {
+  video: DemoVideo;
+  eager: boolean;
+  compact: boolean;
+  sizes: string | undefined;
+}) {
+  const [state, setState] = useState<PlayerState>("idle");
+  const [attempt, setAttempt] = useState(0);
+  const duration = formatDuration(video.durationSeconds);
+
+  return (
+    <figure>
+      <div className={`${frame} bg-raised`} style={{ aspectRatio: video.aspectRatio.replace("/", " / ") }}>
+        <Image
+          src={video.poster}
+          alt=""
+          fill
+          sizes={sizes ?? (compact ? "(min-width: 1024px) 360px, 100vw" : "(min-width: 1024px) 720px, 100vw")}
+          loading={eager ? "eager" : "lazy"}
+          fetchPriority={eager ? "high" : "auto"}
+          className="object-cover"
+        />
+
+        {state === "loading" || state === "ready" ? (
+          <Media
+            key={attempt}
+            source={video.source}
+            title={video.title}
+            captions={video.captions}
+            visible={state === "ready"}
+            onReady={(element) => {
+              setState("ready");
+              element.focus();
+            }}
+            onError={() => setState("error")}
+          />
+        ) : null}
+
+        {state === "idle" ? (
+          <button
+            type="button"
+            onClick={() => setState("loading")}
+            aria-label={`Lire la démo : ${video.title}, ${duration}`}
+            className={`group absolute inset-0 flex items-end ${compact ? "p-3" : "p-4 md:p-6"}`}
+          >
+            <span className={`inline-flex items-center gap-2.5 rounded-lg bg-card text-sm ${compact ? "h-9 px-3" : "h-11 px-4"} font-medium text-ink shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-[transform,background-color] duration-150 ease-out group-hover:bg-white group-active:scale-[0.98]`}>
+              <Play size={16} strokeWidth={1.5} className="fill-current" />
+              Lire la démo
+              <span className="font-mono text-xs tabular-nums text-ink-3">{duration}</span>
+            </span>
+          </button>
+        ) : null}
+
+        {state === "loading" ? (
+          <p role="status" className="absolute bottom-4 left-4 rounded-md bg-card px-3 py-1.5 text-xs text-ink-2 md:bottom-6 md:left-6">
+            Chargement de la vidéo
+          </p>
+        ) : null}
+
+        {state === "error" ? (
+          <div role="alert" className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-ink/75 p-4 text-paper md:p-6">
+            <p className="text-body font-medium">La vidéo n&apos;a pas pu être chargée</p>
+            <p className="text-sm text-paper/75">Le fichier est indisponible ou la connexion a été interrompue.</p>
+            <button
+              type="button"
+              onClick={() => {
+                setAttempt((n) => n + 1);
+                setState("loading");
+              }}
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-card px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-white"
+            >
+              <RotateCcw size={16} strokeWidth={1.5} />
+              Réessayer
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {compact ? (
+        <figcaption className="mt-3 text-sm font-medium">{video.title}</figcaption>
+      ) : (
+        <figcaption className="mt-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-8">
+          <span className="text-body font-medium">{video.title}</span>
+          <span className="max-w-[52ch] text-sm leading-5 text-ink-2 md:text-right">{video.description}</span>
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
+interface MediaProps {
+  source: VideoSource;
+  title: string;
+  captions: DemoVideo["captions"];
+  visible: boolean;
+  onReady: (element: HTMLVideoElement | HTMLIFrameElement) => void;
+  onError: () => void;
+}
+
+function Media({ source, title, captions, visible, onReady, onError }: MediaProps) {
+  const className = `absolute inset-0 size-full transition-opacity duration-300 ease-out ${visible ? "opacity-100" : "opacity-0"}`;
+
+  if (source.kind === "file") {
+    const lastIndex = source.files.length - 1;
+    return (
+      <video
+        className={`${className} bg-ink`}
+        controls
+        autoPlay
+        playsInline
+        preload="auto"
+        onLoadedData={(event) => onReady(event.currentTarget)}
+        onError={onError}
+      >
+        {source.files.map((file, index) => (
+          // Avec plusieurs <source>, l'échec final n'est signalé que sur la dernière.
+          <source key={file.src} src={file.src} type={file.type} onError={index === lastIndex ? onError : undefined} />
+        ))}
+        {captions ? <track kind="captions" src={captions.src} srcLang={captions.srcLang} label={captions.label} default /> : null}
+      </video>
+    );
+  }
+
+  const id = encodeURIComponent(source.id);
+  const src =
+    source.kind === "youtube"
+      ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`
+      : `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`;
+
+  // shortcut: un embed ne signale pas une vidéo introuvable, le lecteur de l'hébergeur affiche sa propre erreur.
+  return (
+    <iframe
+      className={className}
+      src={src}
+      title={title}
+      allow="autoplay; fullscreen; picture-in-picture; encrypted-media"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+      onLoad={(event) => onReady(event.currentTarget)}
+    />
+  );
+}
+
+function DemoUnavailable({ reason }: { reason: string }) {
+  return (
+    <div className={`${frame} flex aspect-video flex-col items-start justify-end gap-2 bg-raised p-6`}>
+      <VideoOff size={18} strokeWidth={1.5} className="text-ink-3" />
+      <p className="text-body font-medium">Démo non publique</p>
+      <p className="max-w-[48ch] text-sm leading-5 text-ink-2">{reason}</p>
+    </div>
+  );
+}
