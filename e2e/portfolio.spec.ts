@@ -134,3 +134,52 @@ test("la palette applique un filtre depuis le clavier", async ({ page }) => {
   await expect(page).toHaveURL(/probleme=securite-fiabilite/);
   await expect(projectsSection(page).getByText("1 projet sur 3")).toBeVisible();
 });
+
+test("le site est sombre par défaut ; le bouton de thème bascule et retient le choix", async ({ page }) => {
+  // Le défaut ne dépend pas de la préférence du système.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  await page.getByRole("button", { name: "Activer le thème clair" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  // Choix appliqué avant le premier rendu au rechargement.
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Activer le thème sombre" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+});
+
+test("le bouton de langue traduit la page en anglais et revient en français en gardant le filtre", async ({ page }) => {
+  await page.goto("/?probleme=securite-fiabilite#projets");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  // Le bouton est en haut de page : y revenir, puis vérifier que changer de langue ne fait pas défiler.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+
+  await page.getByRole("link", { name: "Read this page in English" }).click();
+  await expect(page).toHaveURL(/\/en\?probleme=securite-fiabilite$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Business web applications/);
+  const section = projectsSection(page);
+  await expect(section.getByText("1 project of 3")).toBeVisible();
+  // Mesuré une fois la page anglaise rendue : aucun défilement vers #projets ni ailleurs.
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+  // Contenu du projet traduit, URL de la page projet préfixée.
+  await section.getByRole("link", { name: /Cloze/ }).click();
+  await expect(page).toHaveURL(/\/en\/projects\/cloze-audit-contrats$/);
+  await expect(page.getByText("Chosen option").first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Quick read" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Lire cette page en français" }).click();
+  await expect(page).toHaveURL(/\/projects\/cloze-audit-contrats$/);
+  await expect(page.getByText("Choix retenu").first()).toBeVisible();
+});
+
+test("/fr redirige vers l'adresse sans préfixe", async ({ page }) => {
+  await page.goto("/fr/projects/telio-artisans");
+  await expect(page).toHaveURL(/\/projects\/telio-artisans$/);
+  expect(new URL(page.url()).pathname).toBe("/projects/telio-artisans");
+});

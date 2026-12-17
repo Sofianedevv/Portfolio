@@ -1,35 +1,46 @@
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { Dictionary } from "@/data/dictionaries/fr";
 import type { QuickRead as QuickReadData } from "@/types/project";
 
+type QuickReadText = Dictionary["quickRead"];
+
 /** Section complète de la page projet. */
-export function QuickRead({ quickRead }: { quickRead: QuickReadData }) {
+export function QuickRead({ quickRead, t }: { quickRead: QuickReadData; t: QuickReadText }) {
   return (
     <section aria-labelledby="lecture-rapide">
-      <SectionHeading id="lecture-rapide" title="Lecture rapide" meta="30 s" />
+      <SectionHeading id="lecture-rapide" title={t.title} meta={t.meta} />
       <div className="reveal pt-6">
-        <QuickReadSummary quickRead={quickRead} />
+        <QuickReadSummary quickRead={quickRead} t={t} />
       </div>
     </section>
   );
 }
 
 /** Les trois colonnes seules, réutilisées dans les cartes du mode lecture rapide. */
-export function QuickReadSummary({ quickRead, compact = false }: { quickRead: QuickReadData; compact?: boolean }) {
+export function QuickReadSummary({
+  quickRead,
+  t,
+  compact = false,
+}: {
+  quickRead: QuickReadData;
+  t: QuickReadText;
+  compact?: boolean;
+}) {
   const text = compact ? "text-sm leading-5" : "text-body";
   return (
     <dl className={`grid md:grid-cols-3 ${compact ? "gap-6" : "gap-8 md:gap-10"}`}>
       <div>
-        <dt className="text-sm text-ink-3">Contexte</dt>
+        <dt className="text-sm text-ink-3">{t.context}</dt>
         <dd className={`mt-2 text-ink-2 ${text}`}>{quickRead.context}</dd>
       </div>
       <div>
-        <dt className="text-sm text-ink-3">Ce que j&apos;ai construit</dt>
+        <dt className="text-sm text-ink-3">{t.built}</dt>
         <dd className="mt-2">
           <BulletList items={quickRead.built} className={`text-ink-2 ${text}`} />
         </dd>
       </div>
       <div>
-        <dt className="text-sm text-ink-3">Impact</dt>
+        <dt className="text-sm text-ink-3">{t.impact}</dt>
         <dd className="mt-2">
           <BulletList items={quickRead.impact} className={`text-ink ${text}`} />
         </dd>

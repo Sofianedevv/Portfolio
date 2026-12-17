@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Search } from "lucide-react";
-import { problems } from "@/data/problems";
+import type { Dictionary } from "@/data/dictionaries/fr";
 import { formatDuration } from "@/lib/format";
+import { DEFAULT_LOCALE, fill, localePath, splitLocalePath } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, parseProblem } from "@/lib/project-filters";
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId } from "@/types/project";
@@ -32,7 +34,16 @@ interface Command {
 
 const noSubscribe = () => () => {};
 
-export function CommandPalette({ projects }: { projects: readonly PaletteProject[] }) {
+type PaletteText = Dictionary["palette"];
+
+interface PaletteProps {
+  locale: Locale;
+  projects: readonly PaletteProject[];
+  t: PaletteText;
+  problems: Dictionary["problems"];
+}
+
+export function CommandPalette({ t, ...context }: PaletteProps) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isMac = useSyncExternalStore(noSubscribe, () => /Mac|iPhone|iPad/.test(navigator.userAgent), () => false);
@@ -66,7 +77,7 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
         className="inline-flex h-8 items-center gap-2 rounded-control border border-line-strong bg-card px-3 text-sm sm:pr-1.5 text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
       >
         <Search size={16} strokeWidth={1.5} aria-hidden />
-        <span className="sm:mr-2">Rechercher</span>
+        <span className="sm:mr-2">{t.trigger}</span>
         <span aria-hidden className="hidden gap-1 sm:inline-flex">
           <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
           <Kbd>K</Kbd>
@@ -75,7 +86,7 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
 
       <dialog
         ref={dialogRef}
-        aria-label="Palette de commandes"
+        aria-label={t.dialogLabel}
         onClose={() => setOpen(false)}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
@@ -83,31 +94,31 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
         className="m-auto mt-24 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-card border border-line bg-card p-0 text-ink shadow-xl shadow-black/15 backdrop:bg-black/50"
       >
         {/* Monté à chaque ouverture : requête, sélection et contexte de page repartent de zéro. */}
-        {open ? <PaletteBody projects={projects} close={() => dialogRef.current?.close()} /> : null}
+        {open ? <PaletteBody {...context} t={t} close={() => dialogRef.current?.close()} /> : null}
       </dialog>
     </>
   );
 }
 
 function PaletteBody({
-  projects,
   close,
-}: {
-  projects: readonly PaletteProject[];
+  ...context
+}: PaletteProps & {
   /** Ferme le <dialog> de façon synchrone (le focus revient au déclencheur avant le saut). */
   close: () => void;
 }) {
+  const { t } = context;
   const router = useRouter();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
-  function go(href: string) {
+  function go(href: string, scroll = true) {
     // Fermer d'abord : la fermeture rend le focus au déclencheur, on le déplace ensuite vers la cible.
     close();
     const url = new URL(href, window.location.href);
     if (url.pathname !== window.location.pathname) {
-      router.push(`${url.pathname}${url.search}${url.hash}`);
+      router.push(`${url.pathname}${url.search}${url.hash}`, { scroll });
       return;
     }
     // Même page : replaceState, comme useProjectView (pas d'aller-retour serveur, pas d'entrée d'historique).
@@ -120,14 +131,14 @@ function PaletteBody({
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setStatus("Lien copié");
+      setStatus(t.copied);
     } catch {
-      setStatus("Copie refusée par le navigateur : copiez l'adresse depuis la barre d'adresse");
+      setStatus(t.copyRefused);
     }
   }
 
   // Lu une fois à l'ouverture : la palette n'existe que côté client, après une interaction.
-  const [commands] = useState(() => buildCommands(projects, go, copyLink));
+  const [commands] = useState(() => buildCommands(context, go, copyLink));
 
   const results = searchCommands(commands, query);
   const activeIndex = Math.min(active, results.length - 1);
@@ -163,8 +174,8 @@ function PaletteBody({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
-          aria-label="Rechercher un projet, une démo, une section ou une action"
-          placeholder="Projet, démo, section ou action"
+          aria-label={t.inputLabel}
+          placeholder={t.placeholder}
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -178,9 +189,9 @@ function PaletteBody({
         />
       </div>
 
-      <div id={listId} role="listbox" aria-label="Résultats" className="max-h-80 overflow-y-auto p-2">
+      <div id={listId} role="listbox" aria-label={t.results} className="max-h-80 overflow-y-auto p-2">
         {results.length === 0 ? (
-          <p className="px-3 py-6 text-sm text-ink-2">Aucun résultat pour « {query.trim()} »</p>
+          <p className="px-3 py-6 text-sm text-ink-2">{fill(t.noResults, { query: query.trim() })}</p>
         ) : (
           groups.map((group) => (
             <div key={group} role="group" aria-label={group}>
@@ -214,13 +225,13 @@ function PaletteBody({
         {status ?? (
           <>
             <span className="inline-flex items-center gap-1.5">
-              <Kbd>↑ ↓</Kbd> parcourir
+              <Kbd>↑ ↓</Kbd> {t.keys.browse}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Kbd>Entrée</Kbd> ouvrir
+              <Kbd>{t.keys.enter}</Kbd> {t.keys.open}
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Kbd>Échap</Kbd> fermer
+              <Kbd>{t.keys.escape}</Kbd> {t.keys.close}
             </span>
           </>
         )}
@@ -230,51 +241,54 @@ function PaletteBody({
 }
 
 function buildCommands(
-  projects: readonly PaletteProject[],
-  go: (href: string) => void,
+  { locale, projects, t, problems }: PaletteProps,
+  go: (href: string, scroll?: boolean) => void,
   copyLink: () => Promise<void>,
 ): Command[] {
-  const onHome = window.location.pathname === "/";
+  const { path } = splitLocalePath(window.location.pathname);
+  const home = localePath(locale, "/");
+  const onHome = path === "/";
   // Hors de l'accueil, filtre et vue repartent d'une URL vierge.
   const params = new URLSearchParams(onHome ? window.location.search : "");
   const currentProblem = parseProblem(params.get(PROBLEM_PARAM));
   const quick = params.get(VIEW_PARAM) === QUICK_VIEW;
+  const otherLocale: Locale = locale === DEFAULT_LOCALE ? "en" : DEFAULT_LOCALE;
 
   function viewHref(key: string, value: string | null): string {
     const next = new URLSearchParams(params);
     if (value === null) next.delete(key);
     else next.set(key, value);
     const search = next.toString();
-    return `/${search ? `?${search}` : ""}#projets`;
+    return `${home}${search ? `?${search}` : ""}#projets`;
   }
 
   const pageSections: Command[] = [...document.querySelectorAll<HTMLHeadingElement>("main h2[id]")].map((heading) => ({
-    group: "Sections",
+    group: t.groups.sections,
     label: heading.textContent,
-    meta: "Cette page",
+    meta: t.thisPage,
     run: () => go(`#${heading.id}`),
   }));
 
   const sections: Command[] = onHome
     ? pageSections
     : [
-        { group: "Sections", label: "Accueil", run: () => go("/") },
-        { group: "Sections", label: "Démos", meta: "Accueil", run: () => go("/#demos") },
-        { group: "Sections", label: "Projets", meta: "Accueil", run: () => go("/#projets") },
+        { group: t.groups.sections, label: t.home, run: () => go(home) },
+        { group: t.groups.sections, label: t.demos, meta: t.home, run: () => go(`${home}#demos`) },
+        { group: t.groups.sections, label: t.projects, meta: t.home, run: () => go(`${home}#projets`) },
         ...pageSections,
       ];
 
   const problemFilters: Command[] = PROBLEM_IDS.filter((id) => id !== currentProblem).map((id: ProblemId) => ({
-    group: "Actions",
-    label: `Filtrer : ${problems[id].label}`,
-    keywords: "problème résolu",
+    group: t.groups.actions,
+    label: fill(t.filter, { problem: problems[id].label }),
+    keywords: t.filterKeywords,
     run: () => go(viewHref(PROBLEM_PARAM, id)),
   }));
 
   return [
     ...sections,
     ...projects.map((project) => ({
-      group: "Projets",
+      group: t.groups.projects,
       label: project.title,
       keywords: `${project.ref} ${project.tagline} ${problems[project.problem].label}`,
       meta: project.ref,
@@ -285,24 +299,31 @@ function buildCommands(
         ? []
         : [
             {
-              group: "Démos vidéo",
-              label: `Démo ${project.title}`,
-              keywords: `${project.ref} vidéo`,
+              group: t.groups.demos,
+              label: fill(t.demo, { title: project.title }),
+              keywords: `${project.ref} ${t.videoKeyword}`,
               meta: formatDuration(project.demoSeconds),
               run: () => go(`${project.href}#demo`),
             },
           ],
     ),
-    { group: "Actions", label: "Copier le lien de cette page", keywords: "partager url", run: () => void copyLink() },
+    { group: t.groups.actions, label: t.copyLink, keywords: t.copyKeywords, run: () => void copyLink() },
     {
-      group: "Actions",
-      label: quick ? "Passer en vue liste" : "Passer en lecture rapide",
-      keywords: "affichage vue 30 s",
+      group: t.groups.actions,
+      label: quick ? t.toList : t.toQuick,
+      keywords: t.viewKeywords,
       run: () => go(viewHref(VIEW_PARAM, quick ? null : QUICK_VIEW)),
     },
     ...problemFilters,
     ...(currentProblem
-      ? [{ group: "Actions", label: "Retirer le filtre", keywords: "tous les projets", run: () => go(viewHref(PROBLEM_PARAM, null)) }]
+      ? [{ group: t.groups.actions, label: t.clearFilter, keywords: t.clearKeywords, run: () => go(viewHref(PROBLEM_PARAM, null)) }]
       : []),
+    {
+      group: t.groups.actions,
+      label: t.switchLanguage,
+      keywords: t.languageKeywords,
+      // Même page dans l'autre langue, sans défilement (comme LanguageSwitch) : filtre conservé, pas d'ancre.
+      run: () => go(`${localePath(otherLocale, path)}${window.location.search}`, false),
+    },
   ];
 }

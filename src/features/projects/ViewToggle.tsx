@@ -1,16 +1,16 @@
 interface ViewToggleProps {
   quick: boolean;
   onChange: (quick: boolean) => void;
+  t: { viewLabel: string; list: string; quick: string; quickMeta: string };
 }
 
-const options = [
-  { quick: false, label: "Liste", meta: null },
-  { quick: true, label: "Lecture rapide", meta: "30 s" },
-] as const;
-
-export function ViewToggle({ quick, onChange }: ViewToggleProps) {
+export function ViewToggle({ quick, onChange, t }: ViewToggleProps) {
+  const options = [
+    { quick: false, label: t.list, meta: null },
+    { quick: true, label: t.quick, meta: t.quickMeta },
+  ];
   return (
-    <div role="group" aria-label="Affichage des projets" className="inline-flex h-9 shrink-0 rounded-card bg-raised p-1">
+    <div role="group" aria-label={t.viewLabel} className="inline-flex h-9 shrink-0 rounded-card bg-raised p-1">
       {options.map((option) => {
         const selected = option.quick === quick;
         return (

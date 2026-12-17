@@ -1,3 +1,5 @@
+import { fill, plural } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId, Project } from "@/types/project";
 
@@ -19,7 +21,13 @@ export function countProjects(projects: readonly Project[], problem: ProblemId |
   return filterByProblem(projects, problem).length;
 }
 
-export function formatProjectCount(shown: number, total: number): string {
-  const noun = (n: number) => (n > 1 ? "projets" : "projet");
-  return shown === total ? `${total} ${noun(total)}` : `${shown} ${noun(shown)} sur ${total}`;
+/** "3 projets" sans filtre, "1 projet sur 3" avec ; libellés et pluriel de la langue. */
+export function formatProjectCount(
+  shown: number,
+  total: number,
+  locale: Locale,
+  t: { projects: { one: string; other: string }; countOf: string },
+): string {
+  if (shown === total) return `${total} ${plural(locale, total, t.projects)}`;
+  return fill(t.countOf, { shown, noun: plural(locale, shown, t.projects), total });
 }

@@ -23,6 +23,22 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Langues : le français (défaut) est servi sans préfixe, l'anglais sous /en (app/[lang]).
+  // Ajouter une route = ajouter sa réécriture ici. Tableau = « afterFiles » : appliqué avant les routes
+  // dynamiques, donc /projects/x n'est pas pris pour la langue « projects ».
+  async rewrites() {
+    return [
+      { source: "/", destination: "/fr" },
+      { source: "/projects/:slug", destination: "/fr/projects/:slug" },
+    ];
+  },
+  // Une seule URL par page : /fr/... renvoie vers l'adresse sans préfixe.
+  async redirects() {
+    return [
+      { source: "/fr", destination: "/", permanent: true },
+      { source: "/fr/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

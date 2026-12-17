@@ -39,7 +39,7 @@
 
 @layer base {
   html {
-    color-scheme: light dark;
+    color-scheme: light;
   }
 
   /* Ancres de la même page (hero, sections, palette) : défilement doux. */
@@ -49,22 +49,22 @@
     }
   }
 
-  /* Thème sombre : mêmes rôles, graphite de nuit. Contrastes AA vérifiés sur paper, card et raised. */
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --color-paper: #0d0f12;
-      --color-card: #15181d;
-      --color-raised: #1f232a;
-      --color-ink: #e8eaed;
-      --color-ink-2: #aab1bb;
-      /* 5,0:1 sur raised. */
-      --color-ink-3: #8c949f;
-      --color-line: rgb(232 234 237 / 0.1);
-      --color-line-strong: rgb(232 234 237 / 0.18);
-      /* 6,3:1 sur card. */
-      --color-accent: #6d9cff;
-      --color-positive: #43b67c;
-    }
+  /* Thème sombre : mêmes rôles, graphite de nuit. Contrastes AA vérifiés sur paper, card et raised.
+     Défaut du site : data-theme="dark" dans le HTML ; public/theme-init.js applique un choix « clair » enregistré. */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #0d0f12;
+    --color-card: #15181d;
+    --color-raised: #1f232a;
+    --color-ink: #e8eaed;
+    --color-ink-2: #aab1bb;
+    /* 5,0:1 sur raised. */
+    --color-ink-3: #8c949f;
+    --color-line: rgb(232 234 237 / 0.1);
+    --color-line-strong: rgb(232 234 237 / 0.18);
+    /* 6,3:1 sur card. */
+    --color-accent: #6d9cff;
+    --color-positive: #43b67c;
   }
 
   body {

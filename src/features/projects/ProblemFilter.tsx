@@ -1,4 +1,4 @@
-import { problems } from "@/data/problems";
+import type { Dictionary } from "@/data/dictionaries/fr";
 import { countProjects } from "@/lib/project-filters";
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId, Project } from "@/types/project";
@@ -7,16 +7,18 @@ interface ProblemFilterProps {
   projects: readonly Project[];
   value: ProblemId | null;
   onChange: (problem: ProblemId | null) => void;
+  t: { filterLabel: string; all: string };
+  problems: Dictionary["problems"];
 }
 
-export function ProblemFilter({ projects, value, onChange }: ProblemFilterProps) {
+export function ProblemFilter({ projects, value, onChange, t, problems }: ProblemFilterProps) {
   const options: readonly { id: ProblemId | null; label: string }[] = [
-    { id: null, label: "Tous" },
+    { id: null, label: t.all },
     ...PROBLEM_IDS.map((id) => ({ id, label: problems[id].label })),
   ];
 
   return (
-    <div role="group" aria-label="Filtrer par problème résolu" className="flex flex-wrap gap-2">
+    <div role="group" aria-label={t.filterLabel} className="flex flex-wrap gap-2">
       {options.map((option) => {
         const selected = option.id === value;
         return (

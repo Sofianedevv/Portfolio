@@ -1,6 +1,8 @@
 "use client";
 
-import { problems } from "@/data/problems";
+import type { Dictionary } from "@/data/dictionaries/fr";
+import { fill } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { filterByProblem, formatProjectCount } from "@/lib/project-filters";
 import type { ProblemId, Project } from "@/types/project";
 import { ProblemFilter } from "./ProblemFilter";
@@ -10,39 +12,47 @@ import { useProjectView } from "./useProjectView";
 import type { ProjectView } from "./useProjectView";
 import { ViewToggle } from "./ViewToggle";
 
-export function ProjectExplorer({ projects }: { projects: readonly Project[] }) {
+export type ExplorerText = Pick<Dictionary, "explorer" | "problems" | "quickRead">;
+
+interface ExplorerProps {
+  projects: readonly Project[];
+  locale: Locale;
+  t: ExplorerText;
+}
+
+export function ProjectExplorer(props: ExplorerProps) {
   const view = useProjectView();
-  return <ExplorerView projects={projects} {...view} />;
+  return <ExplorerView {...props} {...view} />;
 }
 
 const noop = () => {};
 
 /** Rendu statique (HTML initial, avant lecture de l'URL) : tous les projets, en liste. */
-export function ProjectExplorerFallback({ projects }: { projects: readonly Project[] }) {
-  return <ExplorerView projects={projects} problem={null} quick={false} setProblem={noop} setQuick={noop} />;
+export function ProjectExplorerFallback(props: ExplorerProps) {
+  return <ExplorerView {...props} problem={null} quick={false} setProblem={noop} setQuick={noop} />;
 }
 
-function ExplorerView({ projects, problem, quick, setProblem, setQuick }: { projects: readonly Project[] } & ProjectView) {
+function ExplorerView({ projects, locale, t, problem, quick, setProblem, setQuick }: ExplorerProps & ProjectView) {
   const shown = filterByProblem(projects, problem);
 
   return (
     <div>
       <div className="flex flex-col gap-4 pt-6 lg:flex-row lg:items-start lg:justify-between">
-        <ProblemFilter projects={projects} value={problem} onChange={setProblem} />
-        <ViewToggle quick={quick} onChange={setQuick} />
+        <ProblemFilter projects={projects} value={problem} onChange={setProblem} t={t.explorer} problems={t.problems} />
+        <ViewToggle quick={quick} onChange={setQuick} t={t.explorer} />
       </div>
 
       <p aria-live="polite" className="mt-6 font-mono text-xs tabular-nums text-ink-3">
-        {formatProjectCount(shown.length, projects.length)}
+        {formatProjectCount(shown.length, projects.length, locale, t.explorer)}
       </p>
 
       {shown.length === 0 ? (
-        <EmptyState problem={problem} onReset={() => setProblem(null)} />
+        <EmptyState problem={problem} onReset={() => setProblem(null)} t={t} />
       ) : quick ? (
         <ul className="mt-4 flex flex-col gap-4">
           {shown.map((project) => (
             <li key={project.ref} className="reveal">
-              <ProjectQuickCard project={project} />
+              <ProjectQuickCard project={project} locale={locale} t={t} />
             </li>
           ))}
         </ul>
@@ -50,7 +60,7 @@ function ExplorerView({ projects, problem, quick, setProblem, setQuick }: { proj
         <ul className="mt-2 divide-y divide-line">
           {shown.map((project) => (
             <li key={project.ref} className="reveal">
-              <ProjectRow project={project} />
+              <ProjectRow project={project} locale={locale} problems={t.problems} />
             </li>
           ))}
         </ul>
@@ -59,21 +69,21 @@ function ExplorerView({ projects, problem, quick, setProblem, setQuick }: { proj
   );
 }
 
-function EmptyState({ problem, onReset }: { problem: ProblemId | null; onReset: () => void }) {
+function EmptyState({ problem, onReset, t }: { problem: ProblemId | null; onReset: () => void; t: ExplorerText }) {
   return (
     <div className="mt-4 flex flex-col items-start gap-4 rounded-card border border-line bg-card p-8">
       <div>
         <p className="text-body font-medium">
-          {problem ? `Aucun projet « ${problems[problem].label} » pour l'instant` : "Aucun projet pour l'instant"}
+          {problem ? fill(t.explorer.emptyFor, { problem: t.problems[problem].label }) : t.explorer.empty}
         </p>
-        <p className="mt-1 text-sm text-ink-2">Les autres catégories contiennent des projets comparables.</p>
+        <p className="mt-1 text-sm text-ink-2">{t.explorer.emptyHint}</p>
       </div>
       <button
         type="button"
         onClick={onReset}
         className="inline-flex h-9 items-center rounded-control border border-line-strong bg-card px-4 text-sm font-medium transition-colors duration-150 hover:bg-raised"
       >
-        Afficher tous les projets
+        {t.explorer.showAll}
       </button>
     </div>
   );

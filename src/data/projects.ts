@@ -98,8 +98,8 @@ export const projects: readonly Project[] = [
       "github-actions",
     ],
     links: [
-      { kind: "live", label: "Site en ligne", href: "https://telio-web.vercel.app" },
-      { kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/chantierflow" },
+      { kind: "live", href: "https://telio-web.vercel.app" },
+      { kind: "repo", href: "https://github.com/Sofianedevv/chantierflow" },
     ],
   },
   {
@@ -181,7 +181,7 @@ export const projects: readonly Project[] = [
       },
     ],
     stack: ["angular", "typescript", "java", "spring-boot", "spring-ai", "postgresql", "pgvector", "openai", "junit", "testcontainers", "playwright", "docker"],
-    links: [{ kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/Cloze" }],
+    links: [{ kind: "repo", href: "https://github.com/Sofianedevv/Cloze" }],
   },
   {
     ref: "P-03",
@@ -257,6 +257,6 @@ export const projects: readonly Project[] = [
       },
     ],
     stack: ["php", "symfony", "doctrine", "mysql", "twig", "tailwind", "stimulus", "stripe", "dompdf", "phpunit", "github-actions"],
-    links: [{ kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/Retro-car-rent" }],
+    links: [{ kind: "repo", href: "https://github.com/Sofianedevv/Retro-car-rent" }],
   },
 ];

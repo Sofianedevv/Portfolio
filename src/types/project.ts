@@ -105,9 +105,9 @@ export interface ArchitectureDecision {
   tradeoffs: readonly string[];
 }
 
+/** Le libellé affiché vient du dictionnaire de la langue, à partir de kind. */
 export interface ProjectLink {
   kind: "live" | "repo" | "case-study" | "docs";
-  label: string;
   href: `https://${string}`;
 }
 
@@ -124,4 +124,18 @@ export interface Project {
   decisions: readonly [ArchitectureDecision, ...ArchitectureDecision[]];
   stack: readonly TechId[];
   links: readonly ProjectLink[];
+}
+
+/** Textes d'une démo dans une autre langue : mêmes cas que ProjectDemo (vidéo ou raison d'absence). */
+export type DemoCopy = Pick<DemoVideo, "title" | "description"> | { reason: string };
+
+/**
+ * Textes d'un projet dans une autre langue que celle de data/projects.ts.
+ * Tout le reste (slug, vidéos, stack, liens…) est commun et n'est écrit qu'une fois.
+ */
+export interface ProjectCopy {
+  tagline: string;
+  quickRead: QuickRead;
+  demos: { desktop: DemoCopy; mobile: DemoCopy };
+  decisions: Project["decisions"];
 }
