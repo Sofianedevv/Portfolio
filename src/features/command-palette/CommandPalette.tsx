@@ -12,6 +12,7 @@ import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, parseProblem } from "@/lib/proje
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId } from "@/types/project";
 import { Kbd } from "@/components/ui/Kbd";
+import { applyTheme, readTheme } from "@/features/theme/theme";
 import { searchCommands } from "./lib/search-commands";
 
 /** Le strict nécessaire pour la palette : le contenu complet des projets reste côté serveur. */
@@ -138,7 +139,13 @@ function PaletteBody({
   }
 
   // Lu une fois à l'ouverture : la palette n'existe que côté client, après une interaction.
-  const [commands] = useState(() => buildCommands(context, go, copyLink));
+  // Action immédiate puis fermeture, comme une navigation : le résultat se voit sur la page.
+  function toggleTheme() {
+    close();
+    applyTheme(readTheme() === "dark" ? "light" : "dark");
+  }
+
+  const [commands] = useState(() => buildCommands(context, go, copyLink, toggleTheme));
 
   const results = searchCommands(commands, query);
   const activeIndex = Math.min(active, results.length - 1);
@@ -244,6 +251,7 @@ function buildCommands(
   { locale, projects, t, problems }: PaletteProps,
   go: (href: string, scroll?: boolean) => void,
   copyLink: () => Promise<void>,
+  toggleTheme: () => void,
 ): Command[] {
   const { path } = splitLocalePath(window.location.pathname);
   const home = localePath(locale, "/");
@@ -318,6 +326,12 @@ function buildCommands(
     ...(currentProblem
       ? [{ group: t.groups.actions, label: t.clearFilter, keywords: t.clearKeywords, run: () => go(viewHref(PROBLEM_PARAM, null)) }]
       : []),
+    {
+      group: t.groups.actions,
+      label: readTheme() === "dark" ? t.toLightTheme : t.toDarkTheme,
+      keywords: t.themeKeywords,
+      run: toggleTheme,
+    },
     {
       group: t.groups.actions,
       label: t.switchLanguage,

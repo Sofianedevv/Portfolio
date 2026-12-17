@@ -207,3 +207,23 @@ test("l'intro ne s'anime pas si l'utilisateur demande moins d'animations", async
   await expect(page.locator("html")).not.toHaveAttribute("data-intro", /./);
   await expect(page.locator("h1 > span[aria-hidden]")).toBeVisible();
 });
+
+test("la palette change le thème et retient le choix", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+
+  let palette = await openPalette(page);
+  await palette.getByRole("combobox").fill("thème");
+  await expect(palette.getByRole("option").first()).toContainText("Passer au thème clair");
+  await page.keyboard.press("Enter");
+  await expect(palette).toBeHidden();
+  await expect(html).toHaveAttribute("data-theme", "light");
+
+  // Le libellé suit le thème courant, et le choix survit au rechargement.
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  palette = await openPalette(page);
+  await palette.getByRole("combobox").fill("thème");
+  await expect(palette.getByRole("option").first()).toContainText("Passer au thème sombre");
+});
