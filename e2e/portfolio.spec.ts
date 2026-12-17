@@ -227,3 +227,33 @@ test("la palette change le thème et retient le choix", async ({ page }) => {
   await palette.getByRole("combobox").fill("thème");
   await expect(palette.getByRole("option").first()).toContainText("Passer au thème sombre");
 });
+
+test("le contact est accessible depuis l'en-tête, cliquable et copiable", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/projects/cloze-audit-contrats");
+
+  await page.getByRole("banner").getByRole("link", { name: "Contact" }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  const contact = page.getByRole("contentinfo");
+  await expect(contact.getByRole("heading", { level: 2, name: "Contact" })).toBeInViewport();
+
+  await expect(contact.getByRole("link", { name: "sofiane.chadili1@gmail.com" })).toHaveAttribute(
+    "href",
+    "mailto:sofiane.chadili1@gmail.com",
+  );
+  await expect(contact.getByRole("link", { name: "+33 7 78 72 98 56" })).toHaveAttribute("href", "tel:+33778729856");
+
+  await contact.getByRole("button", { name: "Copier l'adresse e-mail" }).click();
+  await expect(contact.getByRole("button", { name: "Copier l'adresse e-mail" })).toContainText("Copié");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("sofiane.chadili1@gmail.com");
+});
+
+test("la palette propose les actions de contact", async ({ page }) => {
+  await page.goto("/");
+  const palette = await openPalette(page);
+  await palette.getByRole("combobox").fill("contact");
+  const options = palette.getByRole("option");
+  await expect(options.filter({ hasText: "Écrire un e-mail" })).toContainText("sofiane.chadili1@gmail.com");
+  await expect(options.filter({ hasText: "Appeler" })).toContainText("+33 7 78 72 98 56");
+  await expect(options.filter({ hasText: "Copier le numéro de téléphone" })).toHaveCount(1);
+});

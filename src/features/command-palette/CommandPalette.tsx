@@ -12,6 +12,7 @@ import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, parseProblem } from "@/lib/proje
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId } from "@/types/project";
 import { Kbd } from "@/components/ui/Kbd";
+import { profile } from "@/data/profile";
 import { applyTheme, readTheme } from "@/features/theme/theme";
 import { searchCommands } from "./lib/search-commands";
 
@@ -75,10 +76,11 @@ export function CommandPalette({ t, ...context }: PaletteProps) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex h-8 items-center gap-2 rounded-control border border-line-strong bg-card px-3 text-sm sm:pr-1.5 text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+        className="inline-flex h-8 items-center gap-2 rounded-control border border-line-strong bg-card px-2 text-sm text-ink-2 sm:pr-1.5 sm:pl-3 transition-colors duration-150 hover:bg-raised hover:text-ink"
       >
         <Search size={16} strokeWidth={1.5} aria-hidden />
-        <span className="sm:mr-2">{t.trigger}</span>
+        {/* Icône seule sur mobile (en-tête étroit) ; le libellé reste le nom accessible. */}
+        <span className="sr-only sm:not-sr-only sm:mr-2">{t.trigger}</span>
         <span aria-hidden className="hidden gap-1 sm:inline-flex">
           <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
           <Kbd>K</Kbd>
@@ -129,23 +131,30 @@ function PaletteBody({
     target?.focus({ preventScroll: true });
   }
 
-  async function copyLink() {
+  /** Copie et confirme dans la barre d'état ; la palette reste ouverte pour lire le résultat. */
+  async function copyText(value: string, success: string) {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setStatus(t.copied);
+      await navigator.clipboard.writeText(value);
+      setStatus(success);
     } catch {
       setStatus(t.copyRefused);
     }
   }
 
-  // Lu une fois à l'ouverture : la palette n'existe que côté client, après une interaction.
+  /** mailto: / tel: : ouvre la messagerie ou le téléphone, hors du routeur Next. */
+  function openExternal(href: string) {
+    close();
+    window.location.assign(href);
+  }
+
   // Action immédiate puis fermeture, comme une navigation : le résultat se voit sur la page.
   function toggleTheme() {
     close();
     applyTheme(readTheme() === "dark" ? "light" : "dark");
   }
 
-  const [commands] = useState(() => buildCommands(context, go, copyLink, toggleTheme));
+  // Lu une fois à l'ouverture : la palette n'existe que côté client, après une interaction.
+  const [commands] = useState(() => buildCommands(context, { go, copyText, openExternal, toggleTheme }));
 
   const results = searchCommands(commands, query);
   const activeIndex = Math.min(active, results.length - 1);
@@ -249,10 +258,14 @@ function PaletteBody({
 
 function buildCommands(
   { locale, projects, t, problems }: PaletteProps,
-  go: (href: string, scroll?: boolean) => void,
-  copyLink: () => Promise<void>,
-  toggleTheme: () => void,
+  actions: {
+    go: (href: string, scroll?: boolean) => void;
+    copyText: (value: string, success: string) => Promise<void>;
+    openExternal: (href: string) => void;
+    toggleTheme: () => void;
+  },
 ): Command[] {
+  const { go, copyText, openExternal, toggleTheme } = actions;
   const { path } = splitLocalePath(window.location.pathname);
   const home = localePath(locale, "/");
   const onHome = path === "/";
@@ -315,7 +328,38 @@ function buildCommands(
             },
           ],
     ),
-    { group: t.groups.actions, label: t.copyLink, keywords: t.copyKeywords, run: () => void copyLink() },
+    {
+      group: t.contactGroup,
+      label: t.writeEmail,
+      keywords: t.contactKeywords,
+      meta: profile.email,
+      run: () => openExternal(`mailto:${profile.email}`),
+    },
+    {
+      group: t.contactGroup,
+      label: t.call,
+      keywords: t.contactKeywords,
+      meta: profile.phone.display,
+      run: () => openExternal(profile.phone.href),
+    },
+    {
+      group: t.contactGroup,
+      label: t.copyEmail,
+      keywords: t.contactKeywords,
+      run: () => void copyText(profile.email, t.emailCopied),
+    },
+    {
+      group: t.contactGroup,
+      label: t.copyPhone,
+      keywords: t.contactKeywords,
+      run: () => void copyText(profile.phone.display, t.phoneCopied),
+    },
+    {
+      group: t.groups.actions,
+      label: t.copyLink,
+      keywords: t.copyKeywords,
+      run: () => void copyText(window.location.href, t.copied),
+    },
     {
       group: t.groups.actions,
       label: quick ? t.toList : t.toQuick,

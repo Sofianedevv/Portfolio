@@ -85,6 +85,12 @@
     border-radius: var(--radius-control);
   }
 
+  /* Cibles d'ancre (titres en tabIndex=-1, focus déplacé par le code) : pas de contour, elles ne sont pas
+     interactives. Liens, boutons et champs gardent le contour clavier ci-dessus. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
