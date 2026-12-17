@@ -6,8 +6,8 @@ import type { Project } from "@/types/project";
 export const projects: readonly Project[] = [
   {
     ref: "P-01",
-    slug: "atelier-planification",
-    title: "Atelier",
+    slug: "telio-planification",
+    title: "Telio",
     tagline: "Planification des interventions pour un réseau de 140 techniciens",
     status: "en-production",
     year: 2026,
@@ -31,15 +31,24 @@ export const projects: readonly Project[] = [
         title: "Replanifier une semaine après une absence",
         description:
           "Un technicien est absent : ses interventions sont redistribuées et les conflits signalés avant validation.",
-        poster: "/demos/atelier-poster.svg",
+        poster: "/demos/telio-poster.png",
         aspectRatio: "16/9",
         durationSeconds: 102,
-        source: {
-          kind: "file",
-          files: [{ src: "/demos/atelier.mp4", type: "video/mp4" }],
-        },
+        // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "REMPLACER_ID" },
+        source: { kind: "file", files: [{ src: "/demos/telio-bureau.mp4", type: "video/mp4" }] },
       },
-      mobile: { available: false, reason: "Version mobile en cours de montage" },
+      mobile: {
+        available: true,
+        title: "Clôturer une intervention sur le terrain",
+        description: "Le technicien termine son intervention depuis son téléphone, la planification se met à jour.",
+        poster: "/demos/telio-mobile.png",
+        aspectRatio: "9/16",
+        durationSeconds: 60, // à ajuster à la durée réelle
+        // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "REMPLACER_ID" },
+        source: { kind: "file", files: [{ src: "/demos/telio-mobile.mp4", type: "video/mp4" }] },
+      },
     },
     decisions: [
       {
@@ -66,12 +75,12 @@ export const projects: readonly Project[] = [
       },
     ],
     stack: ["nextjs", "typescript", "postgresql", "prisma", "tailwind", "playwright"],
-    links: [{ kind: "case-study", label: "Étude de cas", href: "https://atelier.example.com" }],
+    links: [{ kind: "case-study", label: "Étude de cas", href: "https://telio.example.com" }],
   },
   {
     ref: "P-02",
-    slug: "relais-factures",
-    title: "Relais",
+    slug: "cloze-factures",
+    title: "Cloze",
     tagline: "Traitement automatique des factures fournisseurs, de la boîte mail à la comptabilité",
     status: "livre",
     year: 2025,
@@ -95,13 +104,24 @@ export const projects: readonly Project[] = [
         title: "Une facture du mail jusqu'à l'export",
         description:
           "Réception, extraction, rapprochement avec la commande, puis export : le parcours complet d'une facture.",
-        poster: "/demos/relais-poster.svg",
+        poster: "/demos/cloze-poster.png",
         aspectRatio: "16/9",
         durationSeconds: 128,
-        // Remplace par l'identifiant de ta vidéo YouTube (la partie après v=).
-        source: { kind: "youtube", id: "REMPLACER_ID" },
+        // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "W66_d_cwmpM" },
+        source: { kind: "file", files: [{ src: "/demos/cloze-bureau.mp4", type: "video/mp4" }] },
       },
-      mobile: { available: false, reason: "Version mobile en cours de montage" },
+      mobile: {
+        available: true,
+        title: "Valider une facture depuis le téléphone",
+        description: "Une facture en attente est vérifiée puis validée en mobilité.",
+        poster: "/demos/cloze-mobile.png",
+        aspectRatio: "9/16",
+        durationSeconds: 60, // à ajuster à la durée réelle
+        // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "55g4pvkbWU8" },
+        source: { kind: "file", files: [{ src: "/demos/cloze-mobile.mp4", type: "video/mp4" }] },
+      },
     },
     decisions: [
       {
@@ -132,8 +152,8 @@ export const projects: readonly Project[] = [
   },
   {
     ref: "P-03",
-    slug: "sentinelle-audit",
-    title: "Sentinelle",
+    slug: "retro-rent-car",
+    title: "Retro rent car",
     tagline: "Journal d'audit infalsifiable et alertes d'accès pour une plateforme RH",
     status: "en-production",
     year: 2025,
@@ -152,8 +172,28 @@ export const projects: readonly Project[] = [
       ],
     },
     demos: {
-      desktop: { available: false, reason: "Projet sous accord de confidentialité : démo disponible sur demande, en visio" },
-      mobile: { available: false, reason: "Projet sous accord de confidentialité : démo disponible sur demande, en visio" },
+      desktop: {
+        available: true,
+        title: "Retrouver qui a consulté un dossier",
+        description: "Recherche dans le journal d'audit, vérification de la chaîne, puis export signé pour l'auditeur.",
+        poster: "/demos/rcr-mobile.png",
+        aspectRatio: "16/9",
+        durationSeconds: 90, // à ajuster à la durée réelle
+        // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "REMPLACER_ID" },
+        source: { kind: "file", files: [{ src: "/demos/rcr-bureau.mp4", type: "video/mp4" }] },
+      },
+      mobile: {
+        available: true,
+        title: "Recevoir une alerte d'accès inhabituel",
+        description: "Une consultation hors horaires déclenche une alerte, ouverte depuis le téléphone.",
+        poster: "/demos/rcr-poster.png",
+        aspectRatio: "9/16",
+        durationSeconds: 45, // à ajuster à la durée réelle
+        // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
+        // source: { kind: "youtube", id: "REMPLACER_ID" },
+        source: { kind: "file", files: [{ src: "/demos/rcr-mobile.mp4", type: "video/mp4" }] },
+      },
     },
     decisions: [
       {
@@ -181,69 +221,5 @@ export const projects: readonly Project[] = [
     ],
     stack: ["nodejs", "typescript", "postgresql", "zod", "docker"],
     links: [],
-  },
-  {
-    ref: "P-04",
-    slug: "grille-pilotage",
-    title: "Grille",
-    tagline: "Tableau de pilotage de 40 000 lignes de stock, filtrable et éditable en place",
-    status: "en-cours",
-    year: 2026,
-    problem: "interface-complexe",
-    quickRead: {
-      context:
-        "Les acheteurs d'un distributeur pilotaient le stock dans un export Excel de 40 000 lignes, régénéré chaque matin et déjà périmé à midi.",
-      built: [
-        "Tableau virtualisé avec filtres combinés, colonnes figées et édition en place",
-        "Vues enregistrées et partageables par lien",
-        "Navigation entièrement au clavier, pensée pour un usage de plusieurs heures par jour",
-      ],
-      impact: [
-        "Affichage d'une vue filtrée en moins de 200 ms sur 40 000 lignes",
-        "Export Excel du matin supprimé pour l'équipe pilote de 8 acheteurs",
-      ],
-    },
-    demos: {
-      desktop: {
-        available: true,
-        title: "Filtrer, corriger et partager une vue",
-        description:
-          "Trois filtres combinés, deux quantités corrigées au clavier, puis la vue partagée par lien.",
-        poster: "/demos/grille-poster.svg",
-        aspectRatio: "16/9",
-        durationSeconds: 74,
-        source: {
-          kind: "file",
-          files: [{ src: "/demos/grille.mp4", type: "video/mp4" }],
-        },
-      },
-      mobile: { available: false, reason: "Version mobile en cours de montage" },
-    },
-    decisions: [
-      {
-        ref: "ADR-01",
-        title: "Où filtrer 40 000 lignes",
-        context:
-          "Les acheteurs combinent souvent quatre ou cinq filtres et attendent un résultat immédiat, y compris sur des postes modestes.",
-        decision:
-          "Filtrage et tri côté serveur dans PostgreSQL avec index ciblés, rendu virtualisé côté client avec TanStack Table.",
-        alternatives: [
-          {
-            option: "Charger toutes les lignes et filtrer dans le navigateur",
-            whyNot: "12 Mo au chargement et une interface qui se fige sur les postes les plus lents",
-          },
-          {
-            option: "Grille commerciale clé en main",
-            whyNot: "Licence par poste et personnalisation de l'édition trop limitée",
-          },
-        ],
-        tradeoffs: [
-          "Chaque changement de filtre fait un aller-retour serveur, compensé par un débounce de 150 ms",
-          "Les index doivent suivre les filtres réellement utilisés, revus chaque mois",
-        ],
-      },
-    ],
-    stack: ["react", "typescript", "tanstack-table", "nodejs", "postgresql", "tailwind"],
-    links: [{ kind: "docs", label: "Notes de conception", href: "https://grille.example.com/notes" }],
   },
 ];
