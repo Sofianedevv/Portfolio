@@ -212,7 +212,7 @@ export const projects: readonly Project[] = [
         available: true,
         title: "Réserver un véhicule, puis le gérer côté admin",
         description: "Le parcours client de réservation, puis le parcours administrateur dans le back-office.",
-        poster: "/demos/rcr-poster.png",
+        poster: "/demos/rcr-mobile.png",
         aspectRatio: "16/9",
         durationSeconds: 353,
         // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
@@ -223,7 +223,7 @@ export const projects: readonly Project[] = [
         available: true,
         title: "Réserver depuis un téléphone",
         description: "Le parcours client sur un écran de téléphone.",
-        poster: "/demos/rcr-mobile.png",
+        poster: "/demos/rcr-poster.png",
         aspectRatio: "9/19.5",
         durationSeconds: 183,
         // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
