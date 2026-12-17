@@ -4,7 +4,7 @@ import type { TechId } from "@/types/project";
 
 export function StackList({ stack }: { stack: readonly TechId[] }) {
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="reveal flex flex-wrap gap-2">
       {stack.map((id) => (
         <li key={id}>
           <Tag>{tech[id].label}</Tag>

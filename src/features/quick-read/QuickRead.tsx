@@ -6,7 +6,7 @@ export function QuickRead({ quickRead }: { quickRead: QuickReadData }) {
   return (
     <section aria-labelledby="lecture-rapide">
       <SectionHeading id="lecture-rapide" title="Lecture rapide" meta="30 s" />
-      <div className="pt-6">
+      <div className="reveal pt-6">
         <QuickReadSummary quickRead={quickRead} />
       </div>
     </section>

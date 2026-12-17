@@ -8,7 +8,7 @@ import { DemoPlayer } from "./DemoPlayer";
  */
 export function DemoFormats({ demos }: { demos: ProjectDemos }) {
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start lg:gap-6">
+    <div className="reveal grid gap-10 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start lg:gap-6">
       <div>
         <FormatLabel label="Bureau" demo={demos.desktop} />
         <DemoPlayer demo={demos.desktop} eager sizes="(min-width: 1152px) 840px, 100vw" emptyRatio="16/9" />

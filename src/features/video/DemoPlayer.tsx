@@ -8,7 +8,7 @@ import type { AspectRatio, DemoVideo, ProjectDemo, VideoSource } from "@/types/p
 
 type PlayerState = "idle" | "loading" | "ready" | "error";
 
-const frame = "relative overflow-hidden rounded-xl border border-line";
+const frame = "relative overflow-hidden rounded-card border border-line";
 
 /**
  * Rien n'est téléchargé avant le clic : seule l'image du poster est chargée.
@@ -85,7 +85,7 @@ function VideoPlayer({
             aria-label={`Lire la démo : ${video.title}, ${duration}`}
             className={`group absolute inset-0 flex items-end ${compact ? "p-3" : "p-4 md:p-6"}`}
           >
-            <span className={`inline-flex items-center gap-2.5 rounded-lg bg-card text-sm ${compact ? "h-9 px-3" : "h-11 px-4"} font-medium text-ink shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition-[transform,background-color] duration-150 ease-out group-hover:bg-white group-active:scale-[0.98]`}>
+            <span className={`inline-flex items-center gap-2.5 rounded-control bg-card text-sm ${compact ? "h-9 px-3" : "h-11 px-4"} font-medium text-ink shadow-md shadow-black/15 transition-[transform,background-color] duration-150 ease-out group-hover:bg-raised group-active:scale-[0.98]`}>
               <Play size={16} strokeWidth={1.5} className="fill-current" />
               Lire la démo
               <span className="font-mono text-xs tabular-nums text-ink-3">{duration}</span>
@@ -94,22 +94,22 @@ function VideoPlayer({
         ) : null}
 
         {state === "loading" ? (
-          <p role="status" className="absolute bottom-4 left-4 rounded-md bg-card px-3 py-1.5 text-xs text-ink-2 md:bottom-6 md:left-6">
+          <p role="status" className="absolute bottom-4 left-4 rounded-control bg-card px-3 py-1.5 text-xs text-ink-2 md:bottom-6 md:left-6">
             Chargement de la vidéo
           </p>
         ) : null}
 
         {state === "error" ? (
-          <div role="alert" className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-ink/75 p-4 text-paper md:p-6">
+          <div role="alert" className="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-black/75 p-4 text-white md:p-6">
             <p className="text-body font-medium">La vidéo n&apos;a pas pu être chargée</p>
-            <p className="text-sm text-paper/75">Le fichier est indisponible ou la connexion a été interrompue.</p>
+            <p className="text-sm text-white/75">Le fichier est indisponible ou la connexion a été interrompue.</p>
             <button
               type="button"
               onClick={() => {
                 setAttempt((n) => n + 1);
                 setState("loading");
               }}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-card px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-white"
+              className="inline-flex h-9 items-center gap-2 rounded-control bg-card px-3 text-sm font-medium text-ink transition-colors duration-150 hover:bg-raised"
             >
               <RotateCcw size={16} strokeWidth={1.5} />
               Réessayer
@@ -146,7 +146,7 @@ function Media({ source, title, captions, visible, onReady, onError }: MediaProp
     const lastIndex = source.files.length - 1;
     return (
       <video
-        className={`${className} bg-ink`}
+        className={`${className} bg-black`}
         controls
         autoPlay
         playsInline

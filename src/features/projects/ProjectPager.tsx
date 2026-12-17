@@ -8,7 +8,7 @@ import type { Project } from "@/types/project";
 /** Pied de la page projet : projet précédent / suivant, puis retour au registre. */
 export function ProjectPager({ previous, next }: { previous: Project | undefined; next: Project | undefined }) {
   return (
-    <nav aria-label="Autres projets">
+    <nav aria-label="Autres projets" className="reveal">
       {previous || next ? (
         <div className="grid gap-4 md:grid-cols-2">
           {previous ? <PagerLink project={previous} direction="previous" /> : null}
@@ -28,7 +28,7 @@ function PagerLink({ project, direction }: { project: Project; direction: "previ
     <Link
       href={projectHref(project.slug)}
       rel={isNext ? "next" : "prev"}
-      className={`group flex flex-col gap-2 rounded-xl border border-line bg-card p-5 transition-colors duration-150 hover:bg-raised ${isNext ? "md:col-start-2 md:items-end md:text-right" : ""}`}
+      className={`group flex flex-col gap-2 rounded-card border border-line bg-card p-5 transition-colors duration-150 hover:bg-raised ${isNext ? "md:col-start-2 md:items-end md:text-right" : ""}`}
     >
       <span className="inline-flex items-center gap-2 text-sm text-ink-3">
         {isNext ? null : <ArrowLeft size={16} strokeWidth={1.5} className="transition-transform duration-150 group-hover:-translate-x-0.5" />}

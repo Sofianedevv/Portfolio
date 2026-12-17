@@ -9,6 +9,7 @@ import { formatDuration } from "@/lib/format";
 import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, parseProblem } from "@/lib/project-filters";
 import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId } from "@/types/project";
+import { Kbd } from "@/components/ui/Kbd";
 import { searchCommands } from "./lib/search-commands";
 
 /** Le strict nécessaire pour la palette : le contenu complet des projets reste côté serveur. */
@@ -62,11 +63,14 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex h-8 items-center gap-2 rounded-lg border border-line bg-card px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+        className="inline-flex h-8 items-center gap-2 rounded-control border border-line-strong bg-card px-3 text-sm sm:pr-1.5 text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
       >
         <Search size={16} strokeWidth={1.5} aria-hidden />
-        Rechercher
-        <kbd className="hidden font-mono text-xs text-ink-3 sm:inline">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
+        <span className="sm:mr-2">Rechercher</span>
+        <span aria-hidden className="hidden gap-1 sm:inline-flex">
+          <Kbd>{isMac ? "⌘" : "Ctrl"}</Kbd>
+          <Kbd>K</Kbd>
+        </span>
       </button>
 
       <dialog
@@ -76,7 +80,7 @@ export function CommandPalette({ projects }: { projects: readonly PaletteProject
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
-        className="m-auto mt-24 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-2xl border border-line bg-card p-0 text-ink shadow-[0_16px_48px_rgba(31,27,22,0.16)] backdrop:bg-ink/30"
+        className="m-auto mt-24 w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-card border border-line bg-card p-0 text-ink shadow-xl shadow-black/15 backdrop:bg-black/50"
       >
         {/* Monté à chaque ouverture : requête, sélection et contexte de page repartent de zéro. */}
         {open ? <PaletteBody projects={projects} close={() => dialogRef.current?.close()} /> : null}
@@ -192,7 +196,7 @@ function PaletteBody({
                     aria-selected={index === activeIndex}
                     onPointerMove={() => setActive(index)}
                     onClick={command.run}
-                    className="flex h-10 cursor-pointer items-center justify-between gap-4 rounded-lg px-3 text-sm text-ink-2 aria-selected:bg-raised aria-selected:text-ink"
+                    className="flex h-10 cursor-pointer items-center justify-between gap-4 rounded-control px-3 text-sm text-ink-2 aria-selected:bg-raised aria-selected:text-ink aria-selected:shadow-[inset_2px_0_0_var(--color-accent)]"
                   >
                     <span className="truncate">{command.label}</span>
                     {command.meta ? (
@@ -206,17 +210,17 @@ function PaletteBody({
         )}
       </div>
 
-      <p role="status" className="flex min-h-10 items-center gap-4 border-t border-line px-4 text-xs text-ink-3">
+      <p role="status" className="flex min-h-10 items-center gap-4 border-t border-line bg-paper px-4 text-xs text-ink-3">
         {status ?? (
           <>
-            <span>
-              <kbd className="font-mono">↑ ↓</kbd> parcourir
+            <span className="inline-flex items-center gap-1.5">
+              <Kbd>↑ ↓</Kbd> parcourir
             </span>
-            <span>
-              <kbd className="font-mono">Entrée</kbd> ouvrir
+            <span className="inline-flex items-center gap-1.5">
+              <Kbd>Entrée</Kbd> ouvrir
             </span>
-            <span>
-              <kbd className="font-mono">Échap</kbd> fermer
+            <span className="inline-flex items-center gap-1.5">
+              <Kbd>Échap</Kbd> fermer
             </span>
           </>
         )}

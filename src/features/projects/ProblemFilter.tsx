@@ -25,10 +25,10 @@ export function ProblemFilter({ projects, value, onChange }: ProblemFilterProps)
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.id)}
-            className={`inline-flex h-8 items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150 ${
+            className={`inline-flex h-9 items-center gap-2 rounded-control border px-3 text-sm transition-colors duration-150 ${
               selected
-                ? "border-accent/40 bg-accent/10 text-accent"
-                : "border-line bg-card text-ink-2 hover:bg-raised hover:text-ink"
+                ? "border-accent/40 bg-accent/5 text-accent"
+                : "border-line-strong bg-card text-ink-2 hover:bg-raised hover:text-ink"
             }`}
           >
             {option.label}

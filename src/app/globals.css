@@ -1,21 +1,33 @@
 @import "tailwindcss";
 
-/* Direction : cahier de conception. Papier chaud, encre, un seul accent bleu de plan. */
+/* Direction : fiche technique. Neutres graphite froids, filets fins, un seul bleu de signal. */
 @theme {
-  --color-paper: #f7f4ee;
-  --color-card: #fdfbf7;
-  --color-raised: #efe9df;
-  --color-ink: #1f1b16;
-  --color-ink-2: #5e554a;
-  /* 4,67:1 sur raised (survols), 5,1:1 sur paper : AA partout. */
-  --color-ink-3: #6f665a;
-  --color-line: rgb(31 27 22 / 0.1);
-  --color-accent: #2b48c4;
-  --color-positive: #2f7d4f;
+  --color-paper: #f5f6f7;
+  --color-card: #ffffff;
+  --color-raised: #eceef1;
+  --color-ink: #0e1116;
+  --color-ink-2: #434a54;
+  /* 5,5:1 sur paper, 5,1:1 sur raised : AA partout. */
+  --color-ink-3: #5c6470;
+  --color-line: rgb(14 17 22 / 0.1);
+  --color-line-strong: rgb(14 17 22 / 0.18);
+  /* 6,3:1 sur card : utilisable en texte. */
+  --color-accent: #1756d6;
+  --color-positive: #1f7a4d;
 
-  /* Corps de texte des cartes et sections : 15/24. */
+  /* Échelle typographique : display (h1), title (h2 de page), body (corps 15/24). Le reste : text-xl/lg/sm/xs. */
+  --text-display: 3rem;
+  --text-display--line-height: 3.25rem;
+  --text-display--letter-spacing: -0.025em;
+  --text-title: 2rem;
+  --text-title--line-height: 2.5rem;
+  --text-title--letter-spacing: -0.015em;
   --text-body: 0.9375rem;
   --text-body--line-height: 1.5rem;
+
+  /* Deux rayons : contrôles (boutons, segments, tags) et cartes (cartes, lecteur, palette). */
+  --radius-control: 6px;
+  --radius-card: 10px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -27,7 +39,32 @@
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: light dark;
+  }
+
+  /* Ancres de la même page (hero, sections, palette) : défilement doux. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Thème sombre : mêmes rôles, graphite de nuit. Contrastes AA vérifiés sur paper, card et raised. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-paper: #0d0f12;
+      --color-card: #15181d;
+      --color-raised: #1f232a;
+      --color-ink: #e8eaed;
+      --color-ink-2: #aab1bb;
+      /* 5,0:1 sur raised. */
+      --color-ink-3: #8c949f;
+      --color-line: rgb(232 234 237 / 0.1);
+      --color-line-strong: rgb(232 234 237 / 0.18);
+      /* 6,3:1 sur card. */
+      --color-accent: #6d9cff;
+      --color-positive: #43b67c;
+    }
   }
 
   body {
@@ -41,7 +78,7 @@
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: var(--radius-control);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -50,6 +87,27 @@
     *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Apparition au défilement, pilotée par le scroll (sans JS). Navigateur sans support : contenu affiché tel quel. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        /* Fondu sur les 160 premiers pixels d'entrée, quelle que soit la hauteur du bloc. */
+        animation-range: entry 0% entry 160px;
+      }
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 24px;
     }
   }
 }

@@ -14,7 +14,7 @@ export function ProjectQuickCard({ project }: { project: Project }) {
   const href = projectHref(project.slug);
 
   return (
-    <article aria-labelledby={headingId} className="rounded-2xl border border-line bg-card p-6">
+    <article aria-labelledby={headingId} className="rounded-card border border-line bg-card p-6">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <RefCode>{project.ref}</RefCode>
         <h3 id={headingId} className="text-lg font-medium">
@@ -32,7 +32,7 @@ export function ProjectQuickCard({ project }: { project: Project }) {
         {project.demos.desktop.available ? (
           <Link
             href={`${href}#demo`}
-            className="inline-flex h-8 items-center gap-2 rounded-lg bg-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-ink/10"
+            className="inline-flex h-8 items-center gap-2 rounded-control bg-raised px-3 text-sm text-ink transition-colors duration-150 hover:bg-ink/10"
           >
             <Play size={16} strokeWidth={1.5} className="fill-current" />
             Voir la démo

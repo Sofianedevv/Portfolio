@@ -52,8 +52,8 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
           <span className="font-mono text-xs tabular-nums text-ink-3">{project.year}</span>
           <span className="text-sm text-ink-3">{problems[project.problem].label}</span>
         </div>
-        <h1 className="mt-4 text-4xl leading-[1.08] font-medium tracking-[-0.02em] md:text-5xl">{project.title}</h1>
-        <p className="mt-4 max-w-[40rem] text-lg leading-7 text-ink-2">{project.tagline}</p>
+        <h1 className="mt-4 text-4xl font-medium md:text-display">{project.title}</h1>
+        <p className="mt-4 max-w-2xl text-lg text-ink-2">{project.tagline}</p>
         {project.links.length > 0 ? (
           <div className="mt-6">
             <ProjectLinks links={project.links} />
@@ -61,16 +61,18 @@ export default async function ProjectPage(props: PageProps<"/projects/[slug]">) 
         ) : null}
       </header>
 
-      <nav aria-label="Sections du projet" className="sticky top-0 z-10 -mx-3 mb-10 flex gap-1 overflow-x-auto bg-paper py-2 [scrollbar-width:none]">
+      <nav aria-label="Sections du projet" className="sticky top-0 z-10 mb-12 border-b border-line bg-paper py-2">
+        <div className="-mx-3 flex gap-1 overflow-x-auto [scrollbar-width:none]">
         {sections.map((section) => (
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
+            className="inline-flex h-8 shrink-0 items-center rounded-control px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink"
           >
             {section.label}
           </a>
         ))}
+        </div>
       </nav>
 
       <div className="flex flex-col gap-16">

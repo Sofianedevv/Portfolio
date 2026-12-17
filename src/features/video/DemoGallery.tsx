@@ -30,7 +30,7 @@ export function DemoGallery({ projects }: { projects: readonly Project[] }) {
 
 function DemoItem({ project, eager = false, compact = false }: { project: Project; eager?: boolean; compact?: boolean }) {
   return (
-    <div>
+    <div className="reveal">
       <DemoPlayer demo={project.demos.desktop} eager={eager} compact={compact} />
       <ArrowLink href={projectHref(project.slug)} className="mt-2">
         <RefCode>{project.ref}</RefCode>

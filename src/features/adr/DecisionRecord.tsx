@@ -5,7 +5,7 @@ import type { ArchitectureDecision } from "@/types/project";
 export function DecisionRecord({ decision }: { decision: ArchitectureDecision }) {
   const headingId = `decision-${decision.ref.toLowerCase()}`;
   return (
-    <article aria-labelledby={headingId} className="rounded-2xl border border-line bg-card p-6 md:p-8">
+    <article aria-labelledby={headingId} className="reveal rounded-card border border-line bg-card p-6 md:p-8">
       <header className="flex items-baseline gap-3">
         <RefCode>{decision.ref}</RefCode>
         <h3 id={headingId} className="text-lg font-medium">
@@ -14,10 +14,10 @@ export function DecisionRecord({ decision }: { decision: ArchitectureDecision })
       </header>
       <p className="mt-3 max-w-[68ch] text-body text-ink-2">{decision.context}</p>
 
-      <div className="mt-6 flex gap-3 rounded-xl bg-raised p-5">
+      <div className="mt-6 flex gap-3 rounded-control border border-accent/25 bg-accent/5 p-5">
         <Check size={16} strokeWidth={1.5} className="mt-1 shrink-0 text-accent" />
         <div>
-          <p className="text-sm text-ink-3">Choix retenu</p>
+          <p className="text-sm text-accent">Choix retenu</p>
           <p className="mt-1 text-body text-ink">{decision.decision}</p>
         </div>
       </div>

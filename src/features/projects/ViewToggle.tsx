@@ -10,7 +10,7 @@ const options = [
 
 export function ViewToggle({ quick, onChange }: ViewToggleProps) {
   return (
-    <div role="group" aria-label="Affichage des projets" className="inline-flex h-9 rounded-[10px] bg-raised p-1">
+    <div role="group" aria-label="Affichage des projets" className="inline-flex h-9 shrink-0 rounded-card bg-raised p-1">
       {options.map((option) => {
         const selected = option.quick === quick;
         return (
@@ -19,8 +19,8 @@ export function ViewToggle({ quick, onChange }: ViewToggleProps) {
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(option.quick)}
-            className={`inline-flex items-center gap-2 rounded-md px-3 text-sm transition-colors duration-150 ${
-              selected ? "bg-card text-ink shadow-[0_1px_2px_rgba(0,0,0,0.06)]" : "text-ink-2 hover:text-ink"
+            className={`inline-flex items-center gap-2 rounded-control px-3 text-sm transition-colors duration-150 ${
+              selected ? "bg-card text-ink shadow-xs" : "text-ink-2 hover:text-ink"
             }`}
           >
             {option.label}

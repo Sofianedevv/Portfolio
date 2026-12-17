@@ -8,26 +8,24 @@ import type { Project } from "@/types/project";
 /** Entrée du hero : chaque problème résolu mène directement à la liste filtrée. */
 export function ProblemIndex({ projects }: { projects: readonly Project[] }) {
   return (
-    <nav aria-label="Projets par problème résolu" className="rounded-2xl border border-line bg-card p-2">
-      <p className="px-4 pt-3 pb-2 text-sm text-ink-3">Par problème résolu</p>
-      <ul>
+    <nav aria-label="Projets par problème résolu">
+      <p className="mb-3 text-sm text-ink-3">Par problème résolu</p>
+      <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
         {PROBLEM_IDS.map((id) => (
-          <li key={id}>
-            <Link
-              href={`/?${PROBLEM_PARAM}=${id}#projets`}
-              className="group grid grid-cols-[minmax(0,1fr)_24px_16px] items-center gap-3 rounded-xl px-4 py-3 transition-colors duration-150 hover:bg-raised"
-            >
-              <span>
-                <span className="block text-body font-medium">{problems[id].label}</span>
-                <span className="block text-sm leading-5 text-ink-2">{problems[id].summary}</span>
-              </span>
-              <span className="text-right font-mono text-xs tabular-nums text-ink-3">{countProjects(projects, id)}</span>
-              <ArrowRight
-                size={16}
-                strokeWidth={1.5}
-                className="text-ink-3 transition-transform duration-150 group-hover:translate-x-0.5"
-              />
-            </Link>
+          <li key={id} className="bg-card">
+              <Link
+                href={`/?${PROBLEM_PARAM}=${id}#projets`}
+                className="group flex h-full flex-col gap-1 px-5 py-4 transition-colors sm:py-5 duration-150 hover:bg-raised"
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="text-body font-medium">{problems[id].label}</span>
+                  <span className="font-mono text-xs tabular-nums text-ink-3">{countProjects(projects, id)}</span>
+                </span>
+                <span className="hidden text-sm text-ink-2 sm:block">{problems[id].summary}</span>
+                <span aria-hidden className="mt-auto hidden pt-3 text-ink-3 sm:block transition-colors duration-150 group-hover:text-ink">
+                  <ArrowRight size={16} strokeWidth={1.5} className="transition-transform duration-150 group-hover:translate-x-0.5" />
+                </span>
+              </Link>
           </li>
         ))}
       </ul>
