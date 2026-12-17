@@ -183,3 +183,27 @@ test("/fr redirige vers l'adresse sans préfixe", async ({ page }) => {
   await expect(page).toHaveURL(/\/projects\/telio-artisans$/);
   expect(new URL(page.url()).pathname).toBe("/projects/telio-artisans");
 });
+
+test("l'intro de l'accueil se tape à la première visite, puis plus dans la session", async ({ page }) => {
+  await page.goto("/");
+  const html = page.locator("html");
+  const typed = page.locator("h1 > span[aria-hidden]");
+  const title = "Des applications web métier, de la base de données à l'interface";
+
+  // Pendant la frappe, une partie seulement du titre est visible ; le nom accessible est complet d'emblée.
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeAttached();
+  await expect(html).toHaveAttribute("data-intro", "typing");
+  await expect(html).not.toHaveAttribute("data-intro", /./, { timeout: 10_000 });
+  await expect(typed).toHaveText(title);
+
+  await page.reload();
+  await expect(html).not.toHaveAttribute("data-intro", /./);
+  await expect(typed).toHaveText(title);
+});
+
+test("l'intro ne s'anime pas si l'utilisateur demande moins d'animations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-intro", /./);
+  await expect(page.locator("h1 > span[aria-hidden]")).toBeVisible();
+});

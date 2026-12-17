@@ -16,6 +16,7 @@ export const fr = {
     theme: { toDark: "Activer le thème sombre", toLight: "Activer le thème clair" },
   },
   home: {
+    prompt: "cat a-propos.md",
     title: "Des applications web métier, de la base de données à l'interface",
     intro:
       "Développeur web full-stack : SaaS métier de bout en bout, en TypeScript, Java ou PHP. Regardez les démos, lisez chaque projet en 30 secondes ou ouvrez ses décisions d'architecture.",

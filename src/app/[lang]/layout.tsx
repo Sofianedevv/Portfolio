@@ -53,7 +53,7 @@ export default async function RootLayout(props: LayoutProps<"/[lang]">) {
 
   // data-scroll-behavior : Next garde les changements de page instantanés, le défilement doux reste pour les ancres.
   return (
-    // Sombre par défaut ; suppressHydrationWarning : theme-init.js peut passer data-theme à light avant l'hydratation.
+    // Sombre par défaut ; suppressHydrationWarning : boot.js peut passer data-theme à light avant l'hydratation.
     <html
       lang={lang}
       data-theme="dark"
@@ -63,7 +63,7 @@ export default async function RootLayout(props: LayoutProps<"/[lang]">) {
     >
       <head>
         {/* eslint-disable-next-line @next/next/no-sync-scripts -- doit s'exécuter avant le premier rendu, sinon flash de thème */}
-        <script src="/theme-init.js" />
+        <script src="/boot.js" />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a

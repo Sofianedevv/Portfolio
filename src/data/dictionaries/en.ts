@@ -11,6 +11,7 @@ export const en: Dictionary = {
     theme: { toDark: "Switch to dark theme", toLight: "Switch to light theme" },
   },
   home: {
+    prompt: "cat about.md",
     title: "Business web applications, from the database to the interface",
     intro:
       "Full-stack web developer: end-to-end business SaaS in TypeScript, Java or PHP. Watch the demos, read each project in 30 seconds or open its architecture decisions.",

@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 
 type Theme = "light" | "dark";
 
-// data-theme (sombre dans le HTML, éventuellement passé à light par public/theme-init.js) est la source de vérité.
+// data-theme (sombre dans le HTML, éventuellement passé à light par public/boot.js) est la source de vérité.
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

@@ -3,7 +3,7 @@ import type { ProjectStatus as Status } from "@/types/project";
 const dots = {
   "en-production": "bg-positive",
   livre: "bg-ink-3",
-  "en-cours": "bg-accent",
+  "en-cours": "bg-warn",
   archive: "bg-ink-3/40",
 } as const satisfies Record<Status, string>;
 

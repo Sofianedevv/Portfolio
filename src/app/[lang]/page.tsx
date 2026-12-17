@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TypedIntro } from "@/features/intro/TypedIntro";
 import { ProblemIndex } from "@/features/projects/ProblemIndex";
 import { ProjectExplorer, ProjectExplorerFallback } from "@/features/projects/ProjectExplorer";
 import { DemoGallery } from "@/features/video/DemoGallery";
@@ -19,12 +20,11 @@ export default async function HomePage(props: PageProps<"/[lang]">) {
     <main id="contenu" className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-24 px-6 pb-24 md:px-8">
       <section className="flex flex-col gap-12 pt-16 md:pt-24">
         <div className="max-w-3xl">
-          <h1 className="text-4xl font-medium md:text-display">{dict.home.title}</h1>
-          <p className="mt-6 max-w-2xl text-lg text-ink-2">{dict.home.intro}</p>
+          <TypedIntro prompt={dict.home.prompt} title={dict.home.title} intro={dict.home.intro} />
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#demos"
-              className="inline-flex h-10 items-center rounded-control bg-ink px-4 text-sm font-medium text-card transition-colors duration-150 hover:bg-ink/85"
+              className="inline-flex h-10 items-center rounded-control bg-accent px-4 text-sm font-medium text-paper transition-colors duration-150 hover:bg-accent/85"
             >
               {dict.home.ctaDemos}
             </a>

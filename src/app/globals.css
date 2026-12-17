@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Direction : fiche technique. Neutres graphite froids, filets fins, un seul bleu de signal. */
+/* Direction : terminal. Neutres graphite (clair) ou noir phosphore (sombre), filets fins, vert de prompt en signal. */
 @theme {
   --color-paper: #f5f6f7;
   --color-card: #ffffff;
@@ -11,9 +11,11 @@
   --color-ink-3: #5c6470;
   --color-line: rgb(14 17 22 / 0.1);
   --color-line-strong: rgb(14 17 22 / 0.18);
-  /* 6,3:1 sur card : utilisable en texte. */
-  --color-accent: #1756d6;
-  --color-positive: #1f7a4d;
+  /* Vert de prompt. 5,2:1 sur paper, 4,9:1 sur raised : utilisable en texte. */
+  --color-accent: #13773a;
+  --color-positive: #13773a;
+  /* Jaune terminal, pastille « En cours » seulement (pas de texte). */
+  --color-warn: #a16207;
 
   /* Échelle typographique : display (h1), title (h2 de page), body (corps 15/24). Le reste : text-xl/lg/sm/xs. */
   --text-display: 3rem;
@@ -50,21 +52,23 @@
   }
 
   /* Thème sombre : mêmes rôles, graphite de nuit. Contrastes AA vérifiés sur paper, card et raised.
-     Défaut du site : data-theme="dark" dans le HTML ; public/theme-init.js applique un choix « clair » enregistré. */
+     Défaut du site : data-theme="dark" dans le HTML ; public/boot.js applique un choix « clair » enregistré. */
   :root[data-theme="dark"] {
     color-scheme: dark;
-    --color-paper: #0d0f12;
-    --color-card: #15181d;
-    --color-raised: #1f232a;
-    --color-ink: #e8eaed;
-    --color-ink-2: #aab1bb;
-    /* 5,0:1 sur raised. */
-    --color-ink-3: #8c949f;
-    --color-line: rgb(232 234 237 / 0.1);
-    --color-line-strong: rgb(232 234 237 / 0.18);
-    /* 6,3:1 sur card. */
-    --color-accent: #6d9cff;
-    --color-positive: #43b67c;
+    /* Noir légèrement vert, comme un écran de terminal. */
+    --color-paper: #0a0d0b;
+    --color-card: #111512;
+    --color-raised: #1a201b;
+    --color-ink: #e3ebe5;
+    --color-ink-2: #a3afa6;
+    /* 5,1:1 sur raised. */
+    --color-ink-3: #86928a;
+    --color-line: rgb(227 235 229 / 0.1);
+    --color-line-strong: rgb(227 235 229 / 0.18);
+    /* Vert phosphore : 10,6:1 sur card. */
+    --color-accent: #4ade80;
+    --color-positive: #4ade80;
+    --color-warn: #facc15;
   }
 
   body {
@@ -108,6 +112,33 @@
     from {
       opacity: 0;
       translate: 0 24px;
+    }
+  }
+}
+
+/* Accueil, intro tapée (features/intro/TypedIntro) : boot.js pose data-intro="typing" avant le premier rendu
+   si l'animation doit jouer. Le texte reste masqué jusqu'à ce que le composant prenne la main ; si le JS
+   n'arrive pas, il réapparaît seul après 2,5 s. */
+@layer components {
+  :root[data-intro="typing"] .intro-pending {
+    visibility: hidden;
+    animation: intro-fallback 0s 2.5s forwards;
+  }
+
+  @keyframes intro-fallback {
+    to {
+      visibility: visible;
+    }
+  }
+
+  /* Curseur bloc du terminal : clignote pendant la frappe seulement (retiré ensuite). */
+  .caret {
+    animation: caret-blink 1s step-end infinite;
+  }
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
     }
   }
 }
