@@ -42,7 +42,7 @@ test("le filtre « Problème résolu » réduit la liste et se retrouve dans l'U
   await expect(filters.getByRole("button", { name: /Sécurité & fiabilité/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/probleme=securite-fiabilite/);
   await expect(section.getByText("1 projet sur 3")).toBeVisible();
-  await expect(section.getByRole("link", { name: /Retro rent car/ })).toBeVisible();
+  await expect(section.getByRole("link", { name: /Cloze/ })).toBeVisible();
   await expect(section.getByRole("link", { name: /Telio/ })).toHaveCount(0);
 
   // Lien partageable : le filtre survit au rechargement.
@@ -79,7 +79,7 @@ test("la lecture rapide affiche le résumé 30 s de chaque projet", async ({ pag
 test("une page projet montre la décision d'archi et la zone de démo", async ({ page }) => {
   await page.goto("/");
   await projectsSection(page).getByRole("link", { name: /Telio/ }).click();
-  await expect(page).toHaveURL(/\/projects\/telio-planification$/);
+  await expect(page).toHaveURL(/\/projects\/telio-artisans$/);
   await expect(page.getByRole("heading", { level: 1, name: "Telio" })).toBeVisible();
 
   await expect(page.getByRole("heading", { level: 2, name: /Décisions? d'archi/ })).toBeVisible();
@@ -120,17 +120,17 @@ test("la palette s'ouvre au clavier, filtre et navigue", async ({ page }) => {
   await expect(palette.getByRole("option").first()).toContainText("Cloze");
   await page.keyboard.press("Enter");
 
-  await expect(page).toHaveURL(/\/projects\/cloze-factures/);
+  await expect(page).toHaveURL(/\/projects\/cloze-audit-contrats/);
   await expect(page.getByRole("heading", { level: 1, name: "Cloze" })).toBeVisible();
 });
 
 test("la palette applique un filtre depuis le clavier", async ({ page }) => {
   await page.goto("/");
   const palette = await openPalette(page);
-  await palette.getByRole("combobox").fill("Filtrer : Workflow");
+  await palette.getByRole("combobox").fill("Filtrer : Sécurité");
   await page.keyboard.press("Enter");
 
   await expect(palette).toBeHidden();
-  await expect(page).toHaveURL(/probleme=workflow-automatisation/);
+  await expect(page).toHaveURL(/probleme=securite-fiabilite/);
   await expect(projectsSection(page).getByText("1 projet sur 3")).toBeVisible();
 });

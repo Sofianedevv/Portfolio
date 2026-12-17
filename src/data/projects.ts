@@ -1,50 +1,53 @@
 import type { Project } from "@/types/project";
 
-// Données d'exemple : remplace chaque entrée par un vrai projet. L'ordre ici est l'ordre d'affichage.
+// L'ordre ici est l'ordre d'affichage.
 // Vidéos : deux formats par projet (desktop 16/9 ou 16/10, mobile 9/16 ou 9/19.5), fichiers dans /public/demos
 // ou hébergeur (YouTube, Vimeo, CDN). Un format sans vidéo garde son encart avec une raison.
 export const projects: readonly Project[] = [
   {
     ref: "P-01",
-    slug: "telio-planification",
+    slug: "telio-artisans",
     title: "Telio",
-    tagline: "Planification des interventions pour un réseau de 140 techniciens",
+    tagline: "Devis, suivi de chantier et facturation pour les artisans du bâtiment, du premier devis au paiement",
     status: "en-production",
     year: 2026,
     problem: "saas-metier",
     quickRead: {
       context:
-        "Un réseau de maintenance planifiait ses interventions sur tableur partagé, agence par agence, sans vue sur la charge réelle des techniciens.",
+        "Projet personnel. Un plombier, un électricien ou un maçon passe ses soirées sur l'administratif : devis sous Word avec plusieurs taux de TVA (20 %, 10 %, 5,5 %), acomptes relancés par SMS, photos de chantier perdues dans le téléphone, factures ressaisies depuis le devis. Erreurs d'arrondi et acomptes oubliés coûtent de l'argent, et les échanges avec le client sont éparpillés.",
       built: [
-        "Planning hebdomadaire par équipe avec glisser-déposer et détection des conflits",
-        "Espace multi-agences avec droits par rôle (planificateur, technicien, direction)",
-        "Application mobile web pour la clôture d'intervention sur le terrain",
+        "Devis et factures : main-d'œuvre et fournitures, remises, plusieurs taux de TVA, catalogue de prestations ; facture générée depuis le devis avec l'acompte déduit, avoirs, numérotation continue, PDF Factur-X (EN 16931) envoyés à une Plateforme Agréée",
+        "Portail client par lien signé : le client consulte le devis, le signe ou le refuse, paie l'acompte par carte et télécharge ses PDF",
+        "Terrain : interventions planifiées, journal de chantier, photos avant/après, procès-verbal de réception signé",
+        "Équipe : rôles patron et compagnon, invitations par e-mail, connexion Google ; démo en un clic sur une organisation jetable, purgée après 24 h",
       ],
       impact: [
-        "Temps de planification hebdomadaire passé de 6 h à 1 h 30 par agence",
-        "12 agences migrées en 4 mois, tableurs partagés abandonnés",
+        "En ligne, sans utilisateurs réels : pas de chiffres d'usage",
+        "CI complète : lint, typecheck, tests unitaires et e2e, migrations vérifiées sur une base vierge",
+        "Tests e2e qui vérifient l'isolation entre organisations",
       ],
     },
     demos: {
       desktop: {
         available: true,
-        title: "Replanifier une semaine après une absence",
+        title: "Du devis à la facture",
         description:
-          "Un technicien est absent : ses interventions sont redistribuées et les conflits signalés avant validation.",
+          "Le patron crée un devis à plusieurs taux de TVA, le client le signe et paie l'acompte sur le portail, puis la facture Factur-X sort avec l'acompte déduit.",
         poster: "/demos/telio-poster.png",
         aspectRatio: "16/9",
-        durationSeconds: 102,
+        durationSeconds: 200,
         // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "REMPLACER_ID" },
         source: { kind: "file", files: [{ src: "/demos/telio-bureau.mp4", type: "video/mp4" }] },
       },
       mobile: {
         available: true,
-        title: "Clôturer une intervention sur le terrain",
-        description: "Le technicien termine son intervention depuis son téléphone, la planification se met à jour.",
+        title: "Sur le chantier",
+        description:
+          "Un compagnon ouvre son intervention, ajoute des photos avant/après et fait signer le procès-verbal de réception.",
         poster: "/demos/telio-mobile.png",
-        aspectRatio: "9/16",
-        durationSeconds: 60, // à ajuster à la durée réelle
+        aspectRatio: "9/19.5",
+        durationSeconds: 223,
         // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "REMPLACER_ID" },
         source: { kind: "file", files: [{ src: "/demos/telio-mobile.mp4", type: "video/mp4" }] },
@@ -53,71 +56,95 @@ export const projects: readonly Project[] = [
     decisions: [
       {
         ref: "ADR-01",
-        title: "Isolation des données entre agences clientes",
+        title: "Stocker tous les montants en entiers",
         context:
-          "Chaque client possède plusieurs agences. Une fuite de données entre clients serait rédhibitoire, mais l'équipe ne peut pas opérer une base par client.",
+          "Un devis artisan combine remise par ligne, remise globale et TVA ventilée par taux. En flottants, des écarts d'un centime apparaissent entre l'aperçu du formulaire et le PDF : inacceptable sur une facture légale.",
         decision:
-          "Une base PostgreSQL partagée, une colonne tenant_id sur chaque table et des politiques Row Level Security appliquées par la base.",
+          "Centimes pour l'argent, points de base pour les taux et remises (2000 = 20 %), millièmes pour les quantités, arrondis en BigInt. Le calcul vit dans un package partagé par le front et l'API ; l'API recalcule toujours les totaux au lieu de faire confiance au client.",
         alternatives: [
           {
-            option: "Une base par client",
-            whyNot: "Migrations et sauvegardes multipliées par le nombre de clients pour une équipe de deux",
+            option: "Type Decimal de PostgreSQL/Prisma avec decimal.js",
+            whyNot: "Une dépendance de plus, à sérialiser entre front et back, sans le même type des deux côtés",
           },
           {
-            option: "Filtrage uniquement dans le code applicatif",
-            whyNot: "Un seul oubli de clause WHERE suffit à exposer un autre client",
+            option: "Calcul côté serveur uniquement",
+            whyNot: "L'aperçu en direct du formulaire aurait demandé un aller-retour réseau à chaque frappe",
           },
         ],
         tradeoffs: [
-          "Chaque connexion doit positionner le tenant courant, ce qui complique le pooling",
-          "Les requêtes d'administration transverses passent par un rôle dédié, audité",
+          "Conversion à chaque saisie et à chaque affichage (2,5 m² devient 2500) : risque de bug d'unité aux frontières",
+          "Schémas Zod et interface doivent formater partout",
+          "Code moins lisible pour un nouveau développeur",
         ],
       },
     ],
-    stack: ["nextjs", "typescript", "postgresql", "prisma", "tailwind", "playwright"],
-    links: [{ kind: "case-study", label: "Étude de cas", href: "https://telio.example.com" }],
+    stack: [
+      "nextjs",
+      "react",
+      "typescript",
+      "tailwind",
+      "react-hook-form",
+      "zod",
+      "nestjs",
+      "prisma",
+      "postgresql",
+      "stripe",
+      "resend",
+      "b2brouter",
+      "cloudflare-r2",
+      "vitest",
+      "docker",
+      "render",
+      "github-actions",
+    ],
+    links: [
+      { kind: "live", label: "Site en ligne", href: "https://telio-web.vercel.app" },
+      { kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/chantierflow" },
+    ],
   },
   {
     ref: "P-02",
-    slug: "cloze-factures",
+    slug: "cloze-audit-contrats",
     title: "Cloze",
-    tagline: "Traitement automatique des factures fournisseurs, de la boîte mail à la comptabilité",
-    status: "livre",
-    year: 2025,
-    problem: "workflow-automatisation",
+    tagline: "Audit de contrats par IA : chaque clause à risque cite sa ligne exacte du PDF, vérifiée avant affichage",
+    status: "en-cours",
+    year: 2026,
+    problem: "securite-fiabilite",
     quickRead: {
       context:
-        "Le service comptable ressaisissait environ 900 factures par mois reçues par e-mail, avec des relances fournisseurs fréquentes pour des pièces perdues.",
+        "Relire un contrat pour trouver les clauses à risque (responsabilité illimitée, résiliation…) prend du temps, et les outils d'IA généralistes peuvent inventer ou déformer une clause. Sans source vérifiable, on ne peut pas se fier à leur réponse sur un document juridique. Cloze est pensé comme un SaaS multi-organisation pour les équipes qui relisent des contrats.",
       built: [
-        "Ingestion des e-mails, extraction des montants et rapprochement avec les bons de commande",
-        "File de validation pour les seuls cas ambigus, avec l'écart expliqué",
-        "Export quotidien vers le logiciel comptable et journal de chaque étape",
+        "Ingestion PDF et DOCX asynchrone : découpage par page et par section, embeddings stockés dans pgvector",
+        "Analyse en sortie structurée validée (jusqu'à 3 tentatives de réparation) ; chaque citation est contrôlée côté serveur (distance d'édition, seuil 0,85) et marquée vérifiée ou non ; règles de risque propres à chaque organisation",
+        "Questions-réponses en streaming (SSE) sur une recherche hybride, 70 % vectorielle et 30 % plein texte, en une seule requête SQL ; sans passage pertinent dans le contrat, l'assistant refuse de répondre sans appeler le modèle",
+        "Visionneuse PDF synchronisée : un clic sur une citation ouvre la bonne page et surligne le passage",
       ],
       impact: [
-        "78 % des factures traitées sans intervention humaine",
-        "Délai moyen de comptabilisation ramené de 9 à 2 jours",
+        "Pas encore déployé : aucun utilisateur ni métrique d'usage",
+        "Une analyse complète prend environ 14 s et coûte environ 0,023 $ avec gpt-4.1",
+        "Sur un contrat de test, gpt-4.1-mini a manqué 5 fois sur 5 une clause de responsabilité illimitée ; gpt-4.1 l'a trouvée 2 fois sur 2, toutes citations vérifiées",
       ],
     },
     demos: {
       desktop: {
         available: true,
-        title: "Une facture du mail jusqu'à l'export",
+        title: "Du PDF aux clauses à risque",
         description:
-          "Réception, extraction, rapprochement avec la commande, puis export : le parcours complet d'une facture.",
+          "Un contrat est téléversé puis analysé ; un clic sur une citation surligne le passage dans le PDF.",
         poster: "/demos/cloze-poster.png",
         aspectRatio: "16/9",
-        durationSeconds: 128,
+        durationSeconds: 174,
         // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "W66_d_cwmpM" },
         source: { kind: "file", files: [{ src: "/demos/cloze-bureau.mp4", type: "video/mp4" }] },
       },
       mobile: {
         available: true,
-        title: "Valider une facture depuis le téléphone",
-        description: "Une facture en attente est vérifiée puis validée en mobilité.",
+        title: "Consulter un audit en déplacement",
+        description: "Les clauses à risque et leurs citations, consultées depuis un téléphone.",
         poster: "/demos/cloze-mobile.png",
-        aspectRatio: "9/16",
-        durationSeconds: 60, // à ajuster à la durée réelle
+        aspectRatio: "9/19.5",
+        durationSeconds: 103,
         // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "55g4pvkbWU8" },
         source: { kind: "file", files: [{ src: "/demos/cloze-mobile.mp4", type: "video/mp4" }] },
@@ -126,70 +153,79 @@ export const projects: readonly Project[] = [
     decisions: [
       {
         ref: "ADR-01",
-        title: "Orchestration des étapes de traitement",
+        title: "Vérifier chaque citation de l'IA côté serveur avant de l'afficher",
         context:
-          "Chaque facture traverse cinq étapes dont certaines appellent des services externes lents ou instables. Une étape échouée ne doit ni bloquer les autres ni se perdre.",
+          "Sur un document juridique, une citation inventée est pire qu'une absence de réponse. Un LLM paraphrase, invente parfois, et peut renvoyer un identifiant de passage qui n'existe pas, voire qui appartient à une autre organisation.",
         decision:
-          "Une file de jobs BullMQ sur Redis, une file par étape, avec reprises exponentielles et un état persistant en base.",
+          "Chaque citation est contrôlée de façon déterministe par le serveur (normalisation et distance d'édition) avant d'atteindre l'utilisateur. Le modèle ne fournit aucun champ de confiance : statut, sévérité et numéro de page sont recalculés par le code.",
         alternatives: [
           {
-            option: "Tâches cron toutes les 5 minutes",
-            whyNot: "Pas de reprise fine par facture et des traitements qui se chevauchent sous charge",
+            option: "Demander au modèle un score de confiance",
+            whyNot: "Le modèle se juge lui-même : le score n'est pas fiable",
           },
           {
-            option: "Moteur de workflow Temporal",
-            whyNot: "Puissant mais une infrastructure de plus à opérer pour un volume modeste",
+            option: "Mode JSON Schema natif d'OpenAI",
+            whyNot: "Lie le schéma à un fournisseur ; records Java, BeanOutputConverter et Jakarta Validation à la place",
+          },
+          {
+            option: "RAG pour l'analyse complète",
+            whyNot: "Une recherche peut rater une clause : le contrat entier part dans un seul prompt",
           },
         ],
         tradeoffs: [
-          "Redis devient une dépendance critique, sauvegardé et surveillé",
-          "Le suivi bout en bout repose sur l'état en base plutôt que sur l'outil de files",
+          "La taille du contrat est bornée par la fenêtre de contexte : au-delà de 200 000 tokens, l'analyse est refusée",
+          "Chaque tentative de réparation repaie le prompt entier",
+          "Une paraphrase correcte du modèle peut ressortir non vérifiée",
+          "Passage à gpt-4.1, environ 5 fois plus cher que la version mini",
         ],
       },
     ],
-    stack: ["nodejs", "typescript", "bullmq", "redis", "postgresql", "zod", "docker"],
-    links: [],
+    stack: ["angular", "typescript", "java", "spring-boot", "spring-ai", "postgresql", "pgvector", "openai", "junit", "testcontainers", "playwright", "docker"],
+    links: [{ kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/Cloze" }],
   },
   {
     ref: "P-03",
     slug: "retro-rent-car",
     title: "Retro rent car",
-    tagline: "Journal d'audit infalsifiable et alertes d'accès pour une plateforme RH",
-    status: "en-production",
+    tagline: "Location de voitures, motos et vans de collection : réservation, paiement Stripe et back-office",
+    status: "livre",
     year: 2025,
-    problem: "securite-fiabilite",
+    problem: "saas-metier",
     quickRead: {
       context:
-        "Une plateforme RH devait prouver, pour un audit de conformité, qui avait consulté quels dossiers salariés et quand.",
+        "Projet de formation mené à 4 développeurs. Louer un véhicule de collection pour un mariage, un tournage ou une balade se fait souvent par téléphone ou par e-mail, sans voir les disponibilités. Il fallait un catalogue où le client voit les dates libres, réserve et paie seul, et où le loueur gère sa flotte et ses réservations au même endroit.",
       built: [
-        "Journal d'audit en ajout seul, chaque entrée chaînée à la précédente par un hash",
-        "Alertes sur les consultations inhabituelles (volume, horaires, périmètre)",
-        "Export signé pour les auditeurs, vérifiable hors de la plateforme",
+        "Réservation avec dates bloquées : le calendrier désactive les périodes déjà prises et le prix total, options comprises, se calcule en direct",
+        "Paiement Stripe Checkout et webhook : la réservation payée passe en « confirmée », la facture PDF est générée et l'e-mail de confirmation envoyé",
+        "Catalogue de voitures, motos et vans avec filtres avancés, avis notés, favoris, notifications et véhicules similaires",
+        "Back-office : tableau de bord, gestion des véhicules et catégories, des utilisateurs (rôles, bannissement) et des statuts de réservation",
       ],
       impact: [
-        "Audit de conformité passé sans réserve sur la traçabilité",
-        "Temps de réponse à une demande d'accès passé de 3 jours à 20 minutes",
+        "Projet de formation sans clients réels : pas de chiffres d'usage",
+        "Déploiement automatique sur VPS par GitHub Actions à chaque push sur main",
+        "Tests unitaires (filtres, calcul de durée) et test fonctionnel du parcours de réservation",
+        "Travail à 4 développeurs avec branches par personne et pull requests",
       ],
     },
     demos: {
       desktop: {
         available: true,
-        title: "Retrouver qui a consulté un dossier",
-        description: "Recherche dans le journal d'audit, vérification de la chaîne, puis export signé pour l'auditeur.",
-        poster: "/demos/rcr-mobile.png",
+        title: "Réserver un véhicule, puis le gérer côté admin",
+        description: "Le parcours client de réservation, puis le parcours administrateur dans le back-office.",
+        poster: "/demos/rcr-poster.png",
         aspectRatio: "16/9",
-        durationSeconds: 90, // à ajuster à la durée réelle
+        durationSeconds: 353,
         // Une seule source active : YouTube (id = la partie après v=) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "REMPLACER_ID" },
         source: { kind: "file", files: [{ src: "/demos/rcr-bureau.mp4", type: "video/mp4" }] },
       },
       mobile: {
         available: true,
-        title: "Recevoir une alerte d'accès inhabituel",
-        description: "Une consultation hors horaires déclenche une alerte, ouverte depuis le téléphone.",
-        poster: "/demos/rcr-poster.png",
-        aspectRatio: "9/16",
-        durationSeconds: 45, // à ajuster à la durée réelle
+        title: "Réserver depuis un téléphone",
+        description: "Le parcours client sur un écran de téléphone.",
+        poster: "/demos/rcr-mobile.png",
+        aspectRatio: "9/19.5",
+        durationSeconds: 183,
         // Une seule source active : YouTube (id = la partie après v=, ou après shorts/) ou MP4 (fichier dans public/demos/).
         // source: { kind: "youtube", id: "REMPLACER_ID" },
         source: { kind: "file", files: [{ src: "/demos/rcr-mobile.mp4", type: "video/mp4" }] },
@@ -198,28 +234,29 @@ export const projects: readonly Project[] = [
     decisions: [
       {
         ref: "ADR-01",
-        title: "Garantir qu'une entrée du journal n'a pas été modifiée",
+        title: "Modéliser trois types de véhicules avec l'héritage Doctrine JOINED",
         context:
-          "Un administrateur de base de données ne doit pas pouvoir effacer ou réécrire une trace sans que ce soit détectable.",
+          "Voitures, motos et vans partagent l'essentiel (marque, modèle, année, prix, images, options, avis, réservations), mais chaque type a ses propres champs, comme le type de moto ou les caractéristiques d'un van.",
         decision:
-          "Table PostgreSQL en ajout seul (droits UPDATE et DELETE retirés) et chaînage SHA-256 de chaque entrée avec la précédente.",
+          "Une table Vehicle commune et des tables filles Car, Motorcycle et Van. Réservations, favoris et avis pointent tous vers Vehicle : une seule relation au lieu de trois.",
         alternatives: [
           {
-            option: "Service de journalisation externe managé",
-            whyNot: "Données RH hors de l'hébergement imposé par le client",
+            option: "Une seule table pour tous les types (single table)",
+            whyNot: "Beaucoup de colonnes vides selon le type, et pas de NOT NULL possible sur les champs propres à un type",
           },
           {
-            option: "Blockchain privée",
-            whyNot: "Complexité sans bénéfice face à un chaînage vérifiable dans une seule base",
+            option: "Trois entités indépendantes",
+            whyNot: "Relations de réservation, d'avis et de favoris triplées, avec toute la logique autour",
           },
         ],
         tradeoffs: [
-          "Les écritures du journal sont sérialisées, ce qui plafonne le débit",
-          "Une vérification complète de la chaîne prend plusieurs minutes et tourne la nuit",
+          "Une jointure à chaque lecture d'un véhicule",
+          "Les filtres sont écrits une fois par type (voitures, motos, vans)",
+          "Ajouter un type de véhicule demande une migration et une modification du DiscriminatorMap",
         ],
       },
     ],
-    stack: ["nodejs", "typescript", "postgresql", "zod", "docker"],
-    links: [],
+    stack: ["php", "symfony", "doctrine", "mysql", "twig", "tailwind", "stimulus", "stripe", "dompdf", "phpunit", "github-actions"],
+    links: [{ kind: "repo", label: "Code source", href: "https://github.com/Sofianedevv/Retro-car-rent" }],
   },
 ];

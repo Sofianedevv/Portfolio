@@ -16,8 +16,7 @@ export default function HomePage() {
             Des applications web métier, de la base de données à l&apos;interface
           </h1>
           <p className="mt-6 max-w-[36rem] text-lg leading-7 text-ink-2">
-            Développeur web full-stack : SaaS sur mesure, automatisation de processus, traçabilité et interfaces
-            denses. Regardez les démos, lisez chaque projet en 30 secondes ou ouvrez ses décisions d&apos;architecture.
+            Développeur web full-stack : SaaS métier de bout en bout, en TypeScript, Java ou PHP. Regardez les démos, lisez chaque projet en 30 secondes ou ouvrez ses décisions d&apos;architecture.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
