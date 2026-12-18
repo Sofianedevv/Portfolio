@@ -8,8 +8,7 @@ import type { Dictionary } from "@/data/dictionaries/fr";
 import { formatDuration } from "@/lib/format";
 import { DEFAULT_LOCALE, fill, localePath, splitLocalePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
-import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, parseProblem } from "@/lib/project-filters";
-import { PROBLEM_IDS } from "@/types/project";
+import { PROBLEM_PARAM, QUICK_VIEW, VIEW_PARAM, VISIBLE_PROBLEMS, parseProblem } from "@/lib/project-filters";
 import type { ProblemId } from "@/types/project";
 import { Kbd } from "@/components/ui/Kbd";
 import { profile } from "@/data/profile";
@@ -306,7 +305,7 @@ function buildCommands(
         ...pageSections,
       ];
 
-  const problemFilters: Command[] = PROBLEM_IDS.filter((id) => id !== currentProblem).map((id: ProblemId) => ({
+  const problemFilters: Command[] = VISIBLE_PROBLEMS.filter((id) => id !== currentProblem).map((id: ProblemId) => ({
     group: t.groups.actions,
     label: fill(t.filter, { problem: problems[id].label }),
     keywords: t.filterKeywords,

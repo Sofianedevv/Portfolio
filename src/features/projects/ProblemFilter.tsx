@@ -1,6 +1,5 @@
 import type { Dictionary } from "@/data/dictionaries/fr";
-import { countProjects } from "@/lib/project-filters";
-import { PROBLEM_IDS } from "@/types/project";
+import { VISIBLE_PROBLEMS, countProjects } from "@/lib/project-filters";
 import type { ProblemId, Project } from "@/types/project";
 
 interface ProblemFilterProps {
@@ -14,7 +13,7 @@ interface ProblemFilterProps {
 export function ProblemFilter({ projects, value, onChange, t, problems }: ProblemFilterProps) {
   const options: readonly { id: ProblemId | null; label: string }[] = [
     { id: null, label: t.all },
-    ...PROBLEM_IDS.map((id) => ({ id, label: problems[id].label })),
+    ...VISIBLE_PROBLEMS.map((id) => ({ id, label: problems[id].label })),
   ];
 
   return (

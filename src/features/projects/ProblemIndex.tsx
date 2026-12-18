@@ -3,8 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { Dictionary } from "@/data/dictionaries/fr";
 import { localePath } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
-import { PROBLEM_PARAM, countProjects } from "@/lib/project-filters";
-import { PROBLEM_IDS } from "@/types/project";
+import { PROBLEM_PARAM, VISIBLE_PROBLEMS, countProjects } from "@/lib/project-filters";
 import type { Project } from "@/types/project";
 
 /** Entrée du hero : chaque problème résolu mène directement à la liste filtrée. */
@@ -22,8 +21,8 @@ export function ProblemIndex({
   return (
     <nav aria-label={t.ariaLabel}>
       <p className="mb-3 text-sm text-ink-3">{t.label}</p>
-      <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {PROBLEM_IDS.map((id) => (
+      <ul className="grid gap-px overflow-hidden rounded-card border border-line bg-line sm:grid-cols-2">
+        {VISIBLE_PROBLEMS.map((id) => (
           <li key={id} className="bg-card">
               <Link
                 href={`${localePath(locale, "/")}?${PROBLEM_PARAM}=${id}#projets`}

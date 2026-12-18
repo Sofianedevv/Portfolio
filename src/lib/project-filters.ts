@@ -1,6 +1,5 @@
 import { fill, plural } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n";
-import { PROBLEM_IDS } from "@/types/project";
 import type { ProblemId, Project } from "@/types/project";
 
 /** Paramètres d'URL de la vue projets (partagés par le serveur et le client). */
@@ -8,9 +7,12 @@ export const PROBLEM_PARAM = "probleme";
 export const VIEW_PARAM = "vue";
 export const QUICK_VIEW = "rapide";
 
+/** Catégories proposées à l'écran (bande d'accueil, filtres, palette) ; les autres restent dans le modèle, sans projet. */
+export const VISIBLE_PROBLEMS = ["saas-metier", "securite-fiabilite"] as const satisfies readonly ProblemId[];
+
 /** Valeur venue de l'URL : tout ce qui n'est pas une catégorie connue vaut « aucun filtre ». */
 export function parseProblem(value: string | null): ProblemId | null {
-  return PROBLEM_IDS.find((id) => id === value) ?? null;
+  return VISIBLE_PROBLEMS.find((id) => id === value) ?? null;
 }
 
 export function filterByProblem(projects: readonly Project[], problem: ProblemId | null): readonly Project[] {
