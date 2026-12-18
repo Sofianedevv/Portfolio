@@ -35,6 +35,7 @@ export const fr = {
     phone: "Téléphone",
     copyEmail: "Copier l'adresse e-mail",
     copyPhone: "Copier le numéro de téléphone",
+    newTab: "(nouvel onglet)",
     copy: { copy: "Copier", copied: "Copié", failed: "Copie refusée" },
   },
   problems: {
@@ -145,6 +146,8 @@ export const fr = {
     call: "Appeler",
     copyEmail: "Copier l'adresse e-mail",
     copyPhone: "Copier le numéro de téléphone",
+    openProfile: "Ouvrir mon profil {site}",
+    profileKeywords: "contact profil réseau social code dépôts",
     emailCopied: "Adresse e-mail copiée",
     phoneCopied: "Numéro copié",
     contactKeywords: "contact joindre mail courriel téléphone numéro appeler",

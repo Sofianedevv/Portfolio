@@ -30,6 +30,7 @@ export const en: Dictionary = {
     phone: "Phone",
     copyEmail: "Copy the email address",
     copyPhone: "Copy the phone number",
+    newTab: "(new tab)",
     copy: { copy: "Copy", copied: "Copied", failed: "Copy blocked" },
   },
   problems: {
@@ -140,6 +141,8 @@ export const en: Dictionary = {
     call: "Call",
     copyEmail: "Copy the email address",
     copyPhone: "Copy the phone number",
+    openProfile: "Open my {site} profile",
+    profileKeywords: "contact profile social network code repositories",
     emailCopied: "Email address copied",
     phoneCopied: "Number copied",
     contactKeywords: "contact reach mail email phone number call",

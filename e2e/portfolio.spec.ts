@@ -156,7 +156,14 @@ test("le bouton de langue traduit la page en anglais et revient en français en 
   await page.goto("/?probleme=securite-fiabilite#projets");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   // Le bouton est en haut de page : y revenir, puis vérifier que changer de langue ne fait pas défiler.
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  // Le défilement doux vers #projets peut encore être en cours : réessayer jusqu'à ce que la page reste en haut.
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      await page.waitForTimeout(100);
+      return page.evaluate(() => window.scrollY);
+    })
+    .toBe(0);
 
   await page.getByRole("link", { name: "Read this page in English" }).click();
   await expect(page).toHaveURL(/\/en\?probleme=securite-fiabilite$/);
@@ -256,4 +263,20 @@ test("la palette propose les actions de contact", async ({ page }) => {
   await expect(options.filter({ hasText: "Écrire un e-mail" })).toContainText("sofiane.chadili1@gmail.com");
   await expect(options.filter({ hasText: "Appeler" })).toContainText("+33 7 78 72 98 56");
   await expect(options.filter({ hasText: "Copier le numéro de téléphone" })).toHaveCount(1);
+});
+
+test("le contact renvoie vers les profils externes dans un nouvel onglet", async ({ page }) => {
+  await page.goto("/");
+  const github = page.getByRole("contentinfo").getByRole("link", { name: /GitHub/ });
+  await expect(github).toHaveAttribute("href", "https://github.com/Sofianedevv");
+  await expect(github).toHaveAttribute("target", "_blank");
+  await expect(github).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/sofiane-chadili-concepteur-developpeur-applications/",
+  );
+
+  const palette = await openPalette(page);
+  await palette.getByRole("combobox").fill("github");
+  await expect(palette.getByRole("option").first()).toContainText("Ouvrir mon profil GitHub");
 });

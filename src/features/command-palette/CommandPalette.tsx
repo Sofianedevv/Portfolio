@@ -141,6 +141,12 @@ function PaletteBody({
     }
   }
 
+  /** Profil externe : nouvel onglet, sans accès à cette page (noopener, noreferrer), comme les liens du site. */
+  function openInNewTab(href: string) {
+    close();
+    window.open(href, "_blank", "noopener,noreferrer");
+  }
+
   /** mailto: / tel: : ouvre la messagerie ou le téléphone, hors du routeur Next. */
   function openExternal(href: string) {
     close();
@@ -154,7 +160,7 @@ function PaletteBody({
   }
 
   // Lu une fois à l'ouverture : la palette n'existe que côté client, après une interaction.
-  const [commands] = useState(() => buildCommands(context, { go, copyText, openExternal, toggleTheme }));
+  const [commands] = useState(() => buildCommands(context, { go, copyText, openExternal, openInNewTab, toggleTheme }));
 
   const results = searchCommands(commands, query);
   const activeIndex = Math.min(active, results.length - 1);
@@ -262,10 +268,11 @@ function buildCommands(
     go: (href: string, scroll?: boolean) => void;
     copyText: (value: string, success: string) => Promise<void>;
     openExternal: (href: string) => void;
+    openInNewTab: (href: string) => void;
     toggleTheme: () => void;
   },
 ): Command[] {
-  const { go, copyText, openExternal, toggleTheme } = actions;
+  const { go, copyText, openExternal, openInNewTab, toggleTheme } = actions;
   const { path } = splitLocalePath(window.location.pathname);
   const home = localePath(locale, "/");
   const onHome = path === "/";
@@ -342,6 +349,13 @@ function buildCommands(
       meta: profile.phone.display,
       run: () => openExternal(profile.phone.href),
     },
+    ...profile.socials.map((social) => ({
+      group: t.contactGroup,
+      label: fill(t.openProfile, { site: social.name }),
+      keywords: `${social.name} ${t.profileKeywords}`,
+      meta: social.display,
+      run: () => openInNewTab(social.href),
+    })),
     {
       group: t.contactGroup,
       label: t.copyEmail,
