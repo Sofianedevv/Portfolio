@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mail } from "lucide-react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Logo } from "@/components/ui/Logo";
 import { profile } from "@/data/profile";
 import { CommandPalette } from "@/features/command-palette/CommandPalette";
 import { ContactSection } from "@/features/contact/ContactSection";
@@ -76,9 +77,12 @@ export default async function RootLayout(props: LayoutProps<"/[lang]">) {
         </a>
         <header className="border-b border-line">
           <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-6 md:px-8">
-            <Link href={localePath(lang, "/")} className="flex min-w-0 items-baseline gap-3">
-              <span className="truncate text-base font-medium whitespace-nowrap">{profile.name}</span>
-              <span className="hidden truncate text-sm text-ink-3 sm:inline">{dict.meta.role}</span>
+            <Link href={localePath(lang, "/")} className="flex min-w-0 items-center gap-2.5">
+              <Logo />
+              <span className="flex min-w-0 items-baseline gap-3">
+                <span className="truncate text-base font-medium whitespace-nowrap">{profile.name}</span>
+                <span className="hidden truncate text-sm text-ink-3 sm:inline">{dict.meta.role}</span>
+              </span>
             </Link>
             <div className="flex items-center gap-2">
               {/* Le contact est le pied de chaque page : l'ancre fonctionne partout, avec le défilement doux. */}
